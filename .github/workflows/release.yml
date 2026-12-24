@@ -47,12 +47,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
+      - name: Prebuild frontend for embed
+        run: bun run build:web
       - name: Test and typecheck
         run: |
           go test ./...
           bun run typecheck
-      - name: Prebuild frontend for embed
-        run: bun run build:web
       - name: Build, sign and upload to draft release
         shell: bash
         env:
