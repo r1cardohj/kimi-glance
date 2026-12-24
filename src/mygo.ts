@@ -197,6 +197,7 @@ export interface Settings {
   intervalSec: number;
   alwaysOnTop: boolean;
   desktopWidget: boolean;
+  desktopAutoAlign: boolean;
   theme: string;
   opacity: number;
   notifyEnabled: boolean;

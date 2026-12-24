@@ -74,6 +74,8 @@ type Monitor struct {
 	rcStatus            RemoteControlStatus
 	stopCh              chan struct{}
 	saveTimer           *time.Timer
+	layoutTimer         *time.Timer
+	lastDesktopMove     time.Time
 
 	settingBounds   bool
 	compactAnchorX  int
@@ -122,6 +124,7 @@ func (m *Monitor) attachWindow(win *mygo.Window, tray *mygo.Tray) {
 	if err := m.applyWindowPlacement(win, m.getSettings()); err != nil {
 		log.Printf("apply window placement: %v", err)
 	}
+	m.scheduleDesktopLayout(0)
 
 	win.OnMove(func() {
 		b := win.Bounds()
@@ -139,8 +142,13 @@ func (m *Monitor) attachWindow(win *mygo.Window, tray *mygo.Tray) {
 			m.compactAnchorX, m.compactAnchorY = b.X, b.Y
 			m.hasCompactPos = true
 		}
+		isDesktop := m.settings.DesktopWidget
+		m.lastDesktopMove = time.Now()
 		m.mu.Unlock()
 		m.schedulePositionSave()
+		if isDesktop {
+			m.scheduleDesktopLayout(desktopMoveSettleDelay)
+		}
 	})
 
 	go m.loop()
@@ -170,9 +178,11 @@ func (m *Monitor) loop() {
 	ticker := time.NewTicker(20 * time.Second)
 	sessTicker := time.NewTicker(4 * time.Second)
 	rcTicker := time.NewTicker(5 * time.Second)
+	layoutTicker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 	defer sessTicker.Stop()
 	defer rcTicker.Stop()
+	defer layoutTicker.Stop()
 
 	m.refresh(true)
 	m.refreshSessions()
@@ -187,6 +197,8 @@ func (m *Monitor) loop() {
 			m.refreshSessions()
 		case <-rcTicker.C:
 			m.refreshRemoteControl()
+		case <-layoutTicker.C:
+			m.applyDesktopLayout(false)
 		}
 	}
 }
@@ -321,6 +333,9 @@ func (m *Monitor) stop() {
 	m.mu.Lock()
 	if m.saveTimer != nil {
 		m.saveTimer.Stop()
+	}
+	if m.layoutTimer != nil {
+		m.layoutTimer.Stop()
 	}
 	m.mu.Unlock()
 	select {
@@ -687,6 +702,8 @@ func (m *Monitor) applyWindowPlacement(w *mygo.Window, s Settings) error {
 	w.SetAlwaysOnTop(effectiveAlwaysOnTop(s))
 	if controller != nil {
 		controller.SetDesktopLevel(w)
+	} else {
+		m.stopDesktopLayoutTimer()
 	}
 	return nil
 }
@@ -722,12 +739,16 @@ func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
 		return current, err
 	}
 	if err := m.applyWindowPlacement(w, next); err != nil {
+		m.stopDesktopLayoutTimer()
 		m.mu.Lock()
 		m.settings = current
 		m.mu.Unlock()
 		_ = saveSettingsFile(m.settingsPath, current)
 		_ = m.applyWindowPlacement(w, current)
 		return current, err
+	}
+	if next.DesktopWidget {
+		m.scheduleDesktopLayout(0)
 	}
 	syncAutoUpdateSetting(next.AutoUpdate)
 
@@ -777,7 +798,7 @@ func (m *Monitor) OpenSettings() error {
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Title:           "Kimi Glance 设置",
 		Width:           380,
-		Height:          620,
+		Height:          660,
 		MinWidth:        340,
 		MinHeight:       440,
 		DisableMaximize: true,

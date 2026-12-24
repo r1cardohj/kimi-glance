@@ -11,6 +11,9 @@ func TestDesktopWidgetSettings(t *testing.T) {
 	if s.DesktopWidget {
 		t.Fatal("desktop widget mode should default to false")
 	}
+	if !s.DesktopAutoAlign {
+		t.Fatal("desktop auto-align should default to enabled")
+	}
 	if !effectiveAlwaysOnTop(s) {
 		t.Fatal("default settings should keep always-on-top enabled")
 	}
@@ -37,6 +40,9 @@ func TestLoadSettingsWithoutDesktopWidgetField(t *testing.T) {
 	s := loadSettings(path)
 	if s.DesktopWidget {
 		t.Fatal("legacy settings unexpectedly enabled desktop widget mode")
+	}
+	if !s.DesktopAutoAlign {
+		t.Fatal("legacy settings should inherit default auto-align")
 	}
 	if s.AlwaysOnTop || !s.HasPosition || s.PositionX != 321 || s.PositionY != 123 {
 		t.Fatalf("legacy settings were not preserved: %+v", s)

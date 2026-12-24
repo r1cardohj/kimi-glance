@@ -9,35 +9,37 @@ import (
 )
 
 type Settings struct {
-	IntervalSec    int    `json:"intervalSec"`
-	AlwaysOnTop    bool   `json:"alwaysOnTop"`
-	DesktopWidget  bool   `json:"desktopWidget"`
-	Theme          string `json:"theme"`
-	Opacity        int    `json:"opacity"`
-	NotifyEnabled  bool   `json:"notifyEnabled"`
-	ApprovalNotify bool   `json:"approvalNotify"`
-	AlertPercent   int    `json:"alertPercent"`
-	GlassUI        bool   `json:"glassUI"`
-	Expanded       bool   `json:"expanded"`
-	HasPosition    bool   `json:"hasPosition"`
-	PositionX      int    `json:"positionX"`
-	PositionY      int    `json:"positionY"`
-	HomeDir        string `json:"homeDir"`
-	APIKey         string `json:"apiKey"`
-	AutoUpdate     bool   `json:"autoUpdate"`
+	IntervalSec      int    `json:"intervalSec"`
+	AlwaysOnTop      bool   `json:"alwaysOnTop"`
+	DesktopWidget    bool   `json:"desktopWidget"`
+	DesktopAutoAlign bool   `json:"desktopAutoAlign"`
+	Theme            string `json:"theme"`
+	Opacity          int    `json:"opacity"`
+	NotifyEnabled    bool   `json:"notifyEnabled"`
+	ApprovalNotify   bool   `json:"approvalNotify"`
+	AlertPercent     int    `json:"alertPercent"`
+	GlassUI          bool   `json:"glassUI"`
+	Expanded         bool   `json:"expanded"`
+	HasPosition      bool   `json:"hasPosition"`
+	PositionX        int    `json:"positionX"`
+	PositionY        int    `json:"positionY"`
+	HomeDir          string `json:"homeDir"`
+	APIKey           string `json:"apiKey"`
+	AutoUpdate       bool   `json:"autoUpdate"`
 }
 
 func defaultSettings() Settings {
 	return Settings{
-		IntervalSec:    60,
-		AlwaysOnTop:    true,
-		Theme:          "system",
-		Opacity:        100,
-		NotifyEnabled:  true,
-		ApprovalNotify: true,
-		AlertPercent:   80,
-		Expanded:       false,
-		AutoUpdate:     true,
+		IntervalSec:      60,
+		AlwaysOnTop:      true,
+		DesktopAutoAlign: true,
+		Theme:            "system",
+		Opacity:          100,
+		NotifyEnabled:    true,
+		ApprovalNotify:   true,
+		AlertPercent:     80,
+		Expanded:         false,
+		AutoUpdate:       true,
 	}
 }
 

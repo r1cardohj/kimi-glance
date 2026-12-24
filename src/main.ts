@@ -311,6 +311,7 @@ let settings: Settings = {
   intervalSec: 60,
   alwaysOnTop: true,
   desktopWidget: false,
+  desktopAutoAlign: true,
   theme: "system",
   opacity: 100,
   notifyEnabled: true,

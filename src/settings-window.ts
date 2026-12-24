@@ -7,6 +7,7 @@ let settings: Settings = {
   intervalSec: 60,
   alwaysOnTop: true,
   desktopWidget: false,
+  desktopAutoAlign: true,
   theme: "system",
   opacity: 100,
   notifyEnabled: true,
@@ -55,12 +56,19 @@ function fillForm() {
   el("sDesktopWidget").classList.toggle("on", settings.desktopWidget);
   el<HTMLButtonElement>("sOnTop").disabled = settings.desktopWidget;
   el("sOnTop").classList.toggle("disabled", settings.desktopWidget);
+  syncDesktopLayoutOptions();
   el("sNotify").classList.toggle("on", settings.notifyEnabled);
   el("sApprovalNotify").classList.toggle("on", settings.approvalNotify);
   el("sGlass").classList.toggle("on", settings.glassUI);
   el("sAutoUpdate").classList.toggle("on", settings.autoUpdate);
   syncThemeSeg(settings.theme);
   applyLocalTheme(settings.theme);
+}
+
+function syncDesktopLayoutOptions() {
+  el("sDesktopAutoAlign").classList.toggle("on", settings.desktopAutoAlign);
+  const modeVisible = el("sDesktopWidgetRow").style.display !== "none";
+  el("sDesktopLayoutOptions").style.display = settings.desktopWidget && modeVisible ? "block" : "none";
 }
 
 function buildNext(): Settings {
@@ -70,6 +78,7 @@ function buildNext(): Settings {
     theme: settings.theme,
     alwaysOnTop: el("sOnTop").classList.contains("on"),
     desktopWidget: el("sDesktopWidget").classList.contains("on"),
+    desktopAutoAlign: el("sDesktopAutoAlign").classList.contains("on"),
     opacity: Number(el<HTMLInputElement>("sOpacity").value),
     notifyEnabled: el("sNotify").classList.contains("on"),
     approvalNotify: el("sApprovalNotify").classList.contains("on"),
@@ -158,6 +167,13 @@ export async function mountSettingsWindow() {
           <button class="switch" id="sDesktopWidget" role="switch" aria-label="桌面组件模式"></button>
         </div>
 
+        <div id="sDesktopLayoutOptions" style="display:none">
+          <div class="switch-row" title="松手后吸附到 8px 网格，并优先与相邻组件的边缘对齐">
+            <span>拖动后自动对齐</span>
+            <button class="switch" id="sDesktopAutoAlign" role="switch" aria-label="拖动后自动对齐"></button>
+          </div>
+        </div>
+
         <div class="switch-row">
           <span>超额系统通知</span>
           <button class="switch" id="sNotify" role="switch" aria-label="超额系统通知"></button>
@@ -239,6 +255,7 @@ export async function mountSettingsWindow() {
       el("sDesktopWidget").classList.toggle("on", s.desktopWidget);
       el<HTMLButtonElement>("sOnTop").disabled = s.desktopWidget;
       el("sOnTop").classList.toggle("disabled", s.desktopWidget);
+      syncDesktopLayoutOptions();
       el("sNotify").classList.toggle("on", s.notifyEnabled);
       el("sApprovalNotify").classList.toggle("on", s.approvalNotify);
       el("sGlass").classList.toggle("on", s.glassUI);
@@ -267,6 +284,12 @@ export async function mountSettingsWindow() {
     settings.desktopWidget = on;
     el<HTMLButtonElement>("sOnTop").disabled = on;
     el("sOnTop").classList.toggle("disabled", on);
+    syncDesktopLayoutOptions();
+    scheduleSave();
+  });
+  el("sDesktopAutoAlign").addEventListener("click", () => {
+    settings.desktopAutoAlign = !el("sDesktopAutoAlign").classList.contains("on");
+    el("sDesktopAutoAlign").classList.toggle("on", settings.desktopAutoAlign);
     scheduleSave();
   });
   el("sNotify").addEventListener("click", () => {
