@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+mygo_windows_*.syso
+*.exe
+*.key
+.env
+.env.*
+.DS_Store
+Thumbs.db
