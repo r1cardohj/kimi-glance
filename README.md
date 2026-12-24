@@ -10,5 +10,5 @@
 
 ## 下载
 
-- **Windows**：[点击下载最新安装包（.exe）](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe)（内置自动更新）
+- [Windows-x64](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe) (~5MB)
 - **macOS 和 Linux**：版本正在路上，敬请期待。
