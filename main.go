@@ -93,10 +93,11 @@ func main() {
 		win.OnClosed(monitor.stop)
 
 		tray, err := mygo.NewTray(mygo.TrayOptions{
-			ID:      "kimi-glance-tray",
-			Icon:    trayPNG,
-			ToolTip: "Kimi Glance",
-			Menu:    buildTrayMenu(monitor, win),
+			ID:             "kimi-glance-tray",
+			Icon:           defaultTrayIconPNG(trayPNG),
+			IconIsTemplate: trayIconIsTemplate(),
+			ToolTip:        "Kimi Glance",
+			Menu:           buildTrayMenu(monitor, win),
 		})
 		if err != nil {
 			log.Printf("system tray: %v", err)

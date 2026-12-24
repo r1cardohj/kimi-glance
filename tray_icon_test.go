@@ -133,6 +133,41 @@ func TestRenderTrayRingPNG(t *testing.T) {
 	}
 }
 
+func TestRenderTrayTemplatePNG(t *testing.T) {
+	b, err := renderTrayTemplatePNG()
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < trayRingSize; y++ {
+		for x := 0; x < trayRingSize; x++ {
+			r, g, b, _ := img.At(x, y).RGBA()
+			if r != g || g != b {
+				t.Fatalf("template pixel (%d,%d) is not monochrome: rgba(%d,%d,%d)", x, y, r>>8, g>>8, b>>8)
+			}
+		}
+	}
+
+	for _, x := range []int{12, 20} {
+		if _, _, _, a := img.At(x, 16).RGBA(); a>>8 > 15 {
+			t.Fatalf("eye hole (%d,16) alpha = %d, want transparent", x, a>>8)
+		}
+	}
+	for _, pt := range [][2]int{{16, 4}, {16, 16}, {16, 27}, {4, 16}, {27, 16}} {
+		if _, _, _, a := img.At(pt[0], pt[1]).RGBA(); a>>8 < 240 {
+			t.Fatalf("logo body %v alpha = %d, want nearly opaque", pt, a>>8)
+		}
+	}
+	for _, pt := range [][2]int{{0, 0}, {31, 31}} {
+		if _, _, _, a := img.At(pt[0], pt[1]).RGBA(); a != 0 {
+			t.Fatalf("corner %v should be transparent, alpha = %d", pt, a>>8)
+		}
+	}
+}
+
 func TestExportTrayRingPreviews(t *testing.T) {
 	dir := os.Getenv("TRAY_RING_OUT_DIR")
 	if dir == "" {
@@ -147,5 +182,12 @@ func TestExportTrayRingPreviews(t *testing.T) {
 		if err := os.WriteFile(name, b, 0o644); err != nil {
 			t.Fatal(err)
 		}
+	}
+	tb, err := renderTrayTemplatePNG()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "template.png"), tb, 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

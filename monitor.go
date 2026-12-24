@@ -598,6 +598,15 @@ func (m *Monitor) updateTray() {
 		m.trayTip = tip
 	}
 
+	if trayIconIsTemplate() {
+		if m.trayIconKey != "template" {
+			if pngBytes, err := renderTrayTemplatePNG(); err == nil && tray.SetIcon(pngBytes, true) == nil {
+				m.trayIconKey = "template"
+			}
+		}
+		return
+	}
+
 	if !snap.Limit5h.Present {
 		if m.trayIconKey != "default" {
 			if len(fallback) > 0 && tray.SetIcon(fallback, false) == nil {

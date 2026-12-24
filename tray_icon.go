@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"image/png"
 	"math"
+	"runtime"
 	"strconv"
 	"strings"
 )
@@ -54,6 +55,61 @@ func formatTrayTooltip(snap QuotaSnapshot, ov SessionOverview) string {
 		parts = append(parts, "刷新异常")
 	}
 	return strings.Join(parts, " · ")
+}
+
+func trayIconIsTemplate() bool {
+	return runtime.GOOS == "darwin"
+}
+
+func defaultTrayIconPNG(fallback []byte) []byte {
+	if trayIconIsTemplate() {
+		if b, err := renderTrayTemplatePNG(); err == nil {
+			return b
+		}
+	}
+	return fallback
+}
+
+func renderTrayTemplatePNG() ([]byte, error) {
+	img := image.NewNRGBA(image.Rect(0, 0, trayRingSize, trayRingSize))
+	eyes := [2]float64{12.2, 19.8}
+	for y := 0; y < trayRingSize; y++ {
+		for x := 0; x < trayRingSize; x++ {
+			inside := 0
+			for sy := 0; sy < 8; sy++ {
+				py := float64(y) + (float64(sy)+0.5)/8
+				for sx := 0; sx < 8; sx++ {
+					px := float64(x) + (float64(sx)+0.5)/8
+					if roundedRectDistance(px, py, 16, 16, 12.5, 12.5, 6.5) > 0 {
+						continue
+					}
+					inEye := false
+					for _, cx := range eyes {
+						if roundedRectDistance(px, py, cx, 16, 1.6, 3.8, 1.2) <= 0 {
+							inEye = true
+							break
+						}
+					}
+					if !inEye {
+						inside++
+					}
+				}
+			}
+			if inside == 0 {
+				continue
+			}
+			i := img.PixOffset(x, y)
+			img.Pix[i+0] = 255
+			img.Pix[i+1] = 255
+			img.Pix[i+2] = 255
+			img.Pix[i+3] = uint8(math.Round(float64(inside) / 64 * 255))
+		}
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
 func renderTrayRingPNG(remainingRatio float64, logo image.Image) ([]byte, error) {
@@ -154,6 +210,13 @@ func renderTrayRingPNG(remainingRatio float64, logo image.Image) ([]byte, error)
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+func roundedRectDistance(px, py, cx, cy, hw, hh, radius float64) float64 {
+	qx := math.Abs(px-cx) - (hw - radius)
+	qy := math.Abs(py-cy) - (hh - radius)
+	outside := math.Hypot(math.Max(qx, 0), math.Max(qy, 0))
+	return outside + math.Min(math.Max(qx, qy), 0) - radius
 }
 
 func sampleBilinear(img image.Image, x, y float64, x0, y0, x1, y1 int) color.NRGBA {
