@@ -18,6 +18,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install frontend dependencies
         run: bun install --frozen-lockfile
+      # dist/ is gitignored; build it first so //go:embed all:dist resolves during mygo generate.
+      - name: Prebuild frontend for embed
+        run: bun run build:web
       - name: Build, sign and upload to draft release
         shell: bash
         env:
