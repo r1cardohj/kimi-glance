@@ -48,20 +48,22 @@ type Monitor struct {
 	tokens       *tokenManager
 	scanner      *SessionScanner
 
-	refreshMu       sync.Mutex
-	lastFetch       time.Time
-	win             *mygo.Window
-	settingsWin     *mygo.Window
-	settingsMu      sync.Mutex
-	tray            *mygo.Tray
-	iconPNG         []byte
-	sessCollector   *SessionCollector
-	sessionOverview SessionOverview
-	sessTrack       map[string]string
-	rcClient        *RemoteControlClient
-	rcStatus        RemoteControlStatus
-	stopCh          chan struct{}
-	saveTimer       *time.Timer
+	refreshMu           sync.Mutex
+	lastFetch           time.Time
+	win                 *mygo.Window
+	settingsWin         *mygo.Window
+	settingsMu          sync.Mutex
+	interactWin         *mygo.Window
+	interactSessionHint string
+	tray                *mygo.Tray
+	iconPNG             []byte
+	sessCollector       *SessionCollector
+	sessionOverview     SessionOverview
+	sessTrack           map[string]string
+	rcClient            *RemoteControlClient
+	rcStatus            RemoteControlStatus
+	stopCh              chan struct{}
+	saveTimer           *time.Timer
 
 	settingBounds   bool
 	compactAnchorX  int
@@ -622,6 +624,7 @@ func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
 	m.mu.RUnlock()
 	m.mu.RLock()
 	sw := m.settingsWin
+	iw := m.interactWin
 	m.mu.RUnlock()
 	if w != nil {
 		w.SetAlwaysOnTop(next.AlwaysOnTop)
@@ -631,6 +634,10 @@ func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
 	}
 	if sw != nil {
 		_ = SettingsEvent.Emit(sw, next)
+	}
+	if iw != nil {
+		applyGlassVibrancy(iw, next.GlassUI)
+		_ = SettingsEvent.Emit(iw, next)
 	}
 	return next, nil
 }

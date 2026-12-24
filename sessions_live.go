@@ -11,19 +11,21 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
 type SessionItem struct {
-	ID         string `json:"id"`
-	Title      string `json:"title"`
-	Project    string `json:"project"`
-	Cwd        string `json:"cwd"`
-	Status     string `json:"status"` // running | approval | question | stopped
-	StatusText string `json:"statusText"`
-	Detail     string `json:"detail"`
-	UpdatedAt  int64  `json:"updatedAt"`
-	HeldOpen   bool   `json:"heldOpen"`
+	ID         string              `json:"id"`
+	Title      string              `json:"title"`
+	Project    string              `json:"project"`
+	Cwd        string              `json:"cwd"`
+	Status     string              `json:"status"` // running | approval | question | stopped
+	StatusText string              `json:"statusText"`
+	Detail     string              `json:"detail"`
+	UpdatedAt  int64               `json:"updatedAt"`
+	HeldOpen   bool                `json:"heldOpen"`
+	Pending    *PendingInteraction `json:"pending"`
 }
 
 type SessionOverview struct {
@@ -44,6 +46,7 @@ type sessionLock struct {
 }
 
 type SessionCollector struct {
+	mu         sync.Mutex
 	client     *http.Client
 	cachedBase string
 }
@@ -203,7 +206,7 @@ func localGetJSON(client *http.Client, url, token string, out any) bool {
 }
 
 func (c *SessionCollector) collectFromLocalServer(home string, locks map[string]sessionLock, now time.Time) (SessionOverview, bool) {
-	base := c.cachedBase
+	base := c.getCachedBase()
 	tokBytes, _ := os.ReadFile(filepath.Join(home, "server.token"))
 	token := strings.TrimSpace(string(tokBytes))
 
@@ -224,7 +227,7 @@ func (c *SessionCollector) collectFromLocalServer(home string, locks map[string]
 			return SessionOverview{}, false
 		}
 	}
-	c.cachedBase = base
+	c.setCachedBase(base)
 
 	nowMs := now.UnixMilli()
 	const recentWindowMs = 30 * 60 * 1000
@@ -281,7 +284,7 @@ func (c *SessionCollector) collectFromLocalServer(home string, locks map[string]
 		}
 	}
 
-	// Fill pending approval / question summaries (usually 0–2 sessions).
+	// Fill pending approval / question summaries and full interaction payloads.
 	for _, idx := range needInteraction {
 		sid := items[idx].ID
 		var res struct {
@@ -291,15 +294,21 @@ func (c *SessionCollector) collectFromLocalServer(home string, locks map[string]
 		}
 		if localGetJSON(c.client, base+"/api/v1/sessions/"+sid+"/interactions", token, &res) {
 			for _, it := range res.Data.Items {
-				state, _ := it["state"].(string)
+				state, _ := it["status"].(string)
+				if state == "" {
+					state, _ = it["state"].(string)
+				}
 				if state != "" && state != "pending" {
 					continue
 				}
-				kind, _ := it["interactionKind"].(string)
+				kind, _ := it["kind"].(string)
 				if kind == "" {
-					kind, _ = it["kind"].(string)
+					kind, _ = it["interactionKind"].(string)
 				}
 				if items[idx].Status == "approval" && kind == "question" {
+					continue
+				}
+				if items[idx].Status == "question" && kind == "approval" {
 					continue
 				}
 				if req, ok := it["request"].(map[string]any); ok {
@@ -307,6 +316,7 @@ func (c *SessionCollector) collectFromLocalServer(home string, locks map[string]
 					if summary != "" {
 						items[idx].Detail = summary
 					}
+					items[idx].Pending = parsePendingInteraction(it, kind, req)
 				}
 				break
 			}

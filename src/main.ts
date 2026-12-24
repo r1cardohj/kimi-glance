@@ -1,6 +1,5 @@
 import { mountSettingsWindow } from "./settings-window";
-
-const isSettingsWindow = new URLSearchParams(location.search).get("view") === "settings";
+import { mountInteractWindow } from "./interact-window";
 import { isMyGo } from "mygo-runtime";
 import { Monitor, events } from "./mygo";
 import type { LocalUsage, QuotaSnapshot, QuotaWindow, RemoteControlStatus, SessionOverview, Settings, TokenUsage } from "./mygo";
@@ -13,8 +12,11 @@ function iconSvg(name: IconName, size = 15): string {
   return raw.replace("<svg", `<svg style="width:${size}px;height:${size}px;display:block"`);
 }
 
-if (isSettingsWindow) {
+const viewMode = new URLSearchParams(location.search).get("view");
+if (viewMode === "settings") {
   void mountSettingsWindow();
+} else if (viewMode === "interact") {
+  void mountInteractWindow();
 } else {
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
@@ -771,8 +773,11 @@ function renderSessions() {
     }
 
     const tips = ov.items.slice(0, 4).map((x) => `[${x.statusText}] ${x.title}${x.detail ? " — " + x.detail : ""}`);
-    ui.compactSessStrip.title = tips.join("\n") + (ov.openCount > tips.length ? "\n…（点击展开查看全部）" : "\n点击展开查看详情");
+    const canHandle = pendingActionItems().length > 0;
+    ui.compactSessStrip.classList.toggle("can-handle", canHandle);
+    ui.compactSessStrip.title = (canHandle ? "点击在卡片内直接审批 / 回答\n" : "") + tips.join("\n") + (ov.openCount > tips.length ? "\n…（点击展开查看全部）" : "\n点击展开查看详情");
   } else {
+    ui.compactSessStrip.classList.remove("can-handle");
     ui.csSummary.style.display = "none";
     ui.csDivider.style.display = "none";
     ui.csTopTitle.style.display = "none";
@@ -788,10 +793,12 @@ function renderSessions() {
     .map((it) => {
       const sub = [it.project, it.detail].filter(Boolean).join(" · ");
       const subCls = it.status === "approval" ? "sess-row-sub approval-sub" : "sess-row-sub";
-      return `<div class="sess-row" data-sess-id="${escapeHtml(it.id)}">
+      const canAct = (it.status === "approval" || it.status === "question") && !!it.pending;
+      return `<div class="sess-row${canAct ? " actionable" : ""}" data-sess-id="${escapeHtml(it.id)}">
         <div class="sess-row-top">
           <span class="sess-badge st-${it.status}"><i></i>${escapeHtml(it.statusText)}</span>
           <span class="sess-title">${escapeHtml(it.title)}</span>
+          ${canAct ? `<button class="sess-quick-btn" type="button">${it.status === "approval" ? "审批" : "回答"}</button>` : ""}
           <span class="sess-time" data-sess-ts="${it.updatedAt}">${relTimeCn(it.updatedAt, Date.now())}</span>
         </div>
         <div class="${subCls}">${escapeHtml(sub)}</div>
@@ -800,11 +807,22 @@ function renderSessions() {
     .join("");
   ui.sessList.querySelectorAll<HTMLElement>(".sess-row").forEach((row) => {
     const item = ov.items.find((x) => x.id === row.dataset.sessId);
-    if (item) row.title = `${item.title}\n目录：${item.cwd}\n状态：${item.statusText} — ${item.detail}`;
+    if (!item) return;
+    row.title = `${item.title}\n目录：${item.cwd}\n状态：${item.statusText} — ${item.detail}`;
+    if ((item.status === "approval" || item.status === "question") && item.pending) {
+      row.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isMyGo()) void Monitor.openInteractDialog(item.id);
+      });
+    }
   });
   ui.sessList.scrollTop = prevScroll;
 }
 
+function pendingActionItems(): SessionOverview["items"] {
+  if (!sessionsState) return [];
+  return sessionsState.items.filter((x) => (x.status === "approval" || x.status === "question") && x.pending);
+}
 
 function fmtLastRemote(iso: string): string {
   if (!iso) return "";
@@ -1114,8 +1132,16 @@ el("dragHeader").addEventListener("dblclick", (e) => {
 ui.expandBtn.addEventListener("click", () => void toggleExpanded());
 ui.compactRows.title = "点击展开详情"; ui.compactRows.addEventListener("click", () => void toggleExpanded(true));
 ui.compactSessStrip.addEventListener("click", async () => {
+  if (pendingActionItems().length > 0) {
+    if (isMyGo()) await Monitor.openInteractDialog("");
+    return;
+  }
   if (!settings.expanded) await toggleExpanded(true);
   el("expandedBody").scrollTop = 0;
+});
+ui.brandLogo.style.cursor = "pointer";
+ui.brandLogo.addEventListener("click", () => {
+  if (pendingActionItems().length > 0 && isMyGo()) void Monitor.openInteractDialog("");
 });
 ui.rcSwitch.addEventListener("click", () => void toggleRemoteControl());
 ui.rcHeaderBtn.addEventListener("click", () => void toggleRemoteControl());

@@ -4,6 +4,11 @@ import { bind, event } from "mygo-runtime";
 
 // ---- Types ----
 
+export interface ApprovalOption {
+  label: string;
+  description: string;
+}
+
 export interface BurnForecast {
   /** collecting | idle | safe | tight | willExhaust | exhausted | unavailable */
   status: string;
@@ -61,10 +66,51 @@ export interface ModelStat {
   usage: TokenUsage;
 }
 
+export interface PendingInteraction {
+  id: string;
+  /** approval | question */
+  kind: string;
+  toolName: string;
+  action: string;
+  body: string;
+  cwd: string;
+  risk: string;
+  riskReason: string;
+  options: ApprovalOption[];
+  questions: PendingQuestion[];
+  expiresAtMs: number;
+}
+
+export interface PendingQuestion {
+  id: string;
+  question: string;
+  header: string;
+  body: string;
+  multiSelect: boolean;
+  allowOther: boolean;
+  otherLabel: string;
+  options: QuestionOption[];
+}
+
 export interface ProjectStat {
   project: string;
   path: string;
   usage: TokenUsage;
+}
+
+export interface QuestionAnswerInput {
+  /** single | multi | other | multi_with_other | skipped */
+  kind: string;
+  optionId: string;
+  optionIds: string[];
+  text: string;
+  otherText: string;
+}
+
+export interface QuestionOption {
+  id: string;
+  label: string;
+  description: string;
 }
 
 export interface QuotaSnapshot {
@@ -132,6 +178,7 @@ export interface SessionItem {
   detail: string;
   updatedAt: number;
   heldOpen: boolean;
+  pending: PendingInteraction | null;
 }
 
 export interface SessionOverview {
@@ -186,8 +233,12 @@ export interface UpdateStatus {
 export const Monitor = {
   /** CheckForUpdates opens the native update window and runs a manual check. */
   checkForUpdates: bind<[], void>("Monitor.CheckForUpdates", () => []),
+  /** CloseInteractDialog closes the dialog window without touching the pending interaction. */
+  closeInteractDialog: bind<[], void>("Monitor.CloseInteractDialog", () => []),
   /** CloseSettings closes the standalone settings window if it is open. */
   closeSettings: bind<[], void>("Monitor.CloseSettings", () => []),
+  /** ConsumeInteractSessionHint returns and clears the initial session ID for the dialog. */
+  consumeInteractSessionHint: bind<[], string>("Monitor.ConsumeInteractSessionHint", () => []),
   /** GetRemoteControl fetches and returns the current remote-control status. */
   getRemoteControl: bind<[], RemoteControlStatus>("Monitor.GetRemoteControl", () => []),
   /** GetSessions returns the latest cached live session overview. */
@@ -202,6 +253,8 @@ export const Monitor = {
   hideWindow: bind<[], void>("Monitor.HideWindow", () => []),
   /** OpenConsole opens the Kimi Code Console in the default browser. */
   openConsole: bind<[], void>("Monitor.OpenConsole", () => []),
+  /** OpenInteractDialog opens (or focuses) the standalone approval / question dialog window. */
+  openInteractDialog: bind<[string], void>("Monitor.OpenInteractDialog", (sessionID: string) => [sessionID]),
   /** OpenRemoteControlURL opens the current remote control link in the system browser. */
   openRemoteControlURL: bind<[], void>("Monitor.OpenRemoteControlURL", () => []),
   /** OpenSettings opens (or focuses) the standalone settings window. */
@@ -212,6 +265,10 @@ export const Monitor = {
   quitApp: bind<[], void>("Monitor.QuitApp", () => []),
   /** Refresh runs an immediate quota and local usage refresh. */
   refresh: bind<[], QuotaSnapshot>("Monitor.Refresh", () => []),
+  /** RespondApproval approves, rejects or cancels a pending tool approval via the local Kimi Code server. */
+  respondApproval: bind<[string, string, string, string, string], string>("Monitor.RespondApproval", (sessionID: string, interactionID: string, decision: string, scope: string, selectedLabel: string) => [sessionID, interactionID, decision, scope, selectedLabel]),
+  /** RespondQuestion submits answers for a pending question interaction. */
+  respondQuestion: bind<[string, string, Record<string, QuestionAnswerInput>], string>("Monitor.RespondQuestion", (sessionID: string, interactionID: string, answers: Record<string, QuestionAnswerInput>) => [sessionID, interactionID, answers]),
   /** SaveSettings validates and persists settings, applying appearance changes live. */
   saveSettings: bind<[Settings], Settings>("Monitor.SaveSettings", (next: Settings) => [next]),
   /** SetExpanded switches between the compact bar and the full detail panel. */
@@ -226,6 +283,7 @@ export const Monitor = {
 
 /** Events sent by the Go side. Subscribe with `events.name.on(listener)`. */
 export const events = {
+  interactFocus: event<string>("interact-focus"),
   /** SnapshotEvent pushes fresh quota and usage snapshots to the widget page. */
   snapshot: event<QuotaSnapshot>("snapshot"),
   /** SettingsEvent pushes settings changes to the widget and settings windows. */
