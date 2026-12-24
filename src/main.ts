@@ -310,6 +310,7 @@ const ui = {
 let settings: Settings = {
   intervalSec: 60,
   alwaysOnTop: true,
+  desktopWidget: false,
   theme: "system",
   opacity: 100,
   notifyEnabled: true,
@@ -411,11 +412,17 @@ function applyWindowClass() {
   document.body.classList.toggle("glass-ui", settings.glassUI);
   ui.expandBtn.innerHTML = iconSvg(expanded ? "kimi-chevron-up" : "kimi-chevron-down", 16);
   ui.expandBtn.title = expanded ? "收起为悬浮条" : "展开详情";
-  ui.pinBtn.classList.toggle("active", settings.alwaysOnTop);
-  ui.pinBtn.title = settings.alwaysOnTop ? "取消窗口置顶" : "窗口置顶";
+  ui.pinBtn.classList.toggle("active", settings.alwaysOnTop && !settings.desktopWidget);
+  ui.pinBtn.title = settings.desktopWidget
+    ? "桌面组件模式已开启，置顶暂时关闭"
+    : settings.alwaysOnTop ? "取消窗口置顶" : "窗口置顶";
 }
 
 async function toggleAlwaysOnTop() {
+  if (settings.desktopWidget) {
+    showToast("桌面组件模式下置顶暂时关闭，可在托盘菜单或设置中退出该模式");
+    return;
+  }
   const next = !settings.alwaysOnTop;
   if (isMyGo()) {
     try {

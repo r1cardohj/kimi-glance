@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"log"
 	"net/http"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,6 +16,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"kimi-glance/modules/desktopwindow"
 )
 
 const (
@@ -54,6 +57,7 @@ type Monitor struct {
 	win                 *mygo.Window
 	settingsWin         *mygo.Window
 	pinMenuItem         *mygo.MenuItem
+	desktopMenuItem     *mygo.MenuItem
 	settingsMu          sync.Mutex
 	interactWin         *mygo.Window
 	interactSessionHint string
@@ -76,6 +80,10 @@ type Monitor struct {
 	compactAnchorY  int
 	hasCompactPos   bool
 	expandedDragged bool
+
+	desktopControllerOnce sync.Once
+	desktopController     desktopwindow.Controller
+	desktopControllerErr  error
 }
 
 func NewMonitor(dataDir string, iconPNG []byte) *Monitor {
@@ -111,6 +119,9 @@ func (m *Monitor) attachWindow(win *mygo.Window, tray *mygo.Tray) {
 	m.mu.Unlock()
 
 	m.applyWindowMode(m.getSettings().Expanded, false)
+	if err := m.applyWindowPlacement(win, m.getSettings()); err != nil {
+		log.Printf("apply window placement: %v", err)
+	}
 
 	win.OnMove(func() {
 		b := win.Bounds()
@@ -635,10 +646,58 @@ func applyGlassVibrancy(w *mygo.Window, enabled bool) {
 	}
 }
 
+func effectiveAlwaysOnTop(s Settings) bool {
+	return s.AlwaysOnTop && !s.DesktopWidget
+}
+
+// DesktopWidgetAvailable reports whether this build supports macOS desktop widgets.
+func (m *Monitor) DesktopWidgetAvailable() bool {
+	return runtime.GOOS == "darwin"
+}
+
+func (m *Monitor) getDesktopController() (desktopwindow.Controller, error) {
+	m.desktopControllerOnce.Do(func() {
+		m.desktopController, m.desktopControllerErr = desktopwindow.NewController()
+	})
+	return m.desktopController, m.desktopControllerErr
+}
+
+func (m *Monitor) applyWindowPlacement(w *mygo.Window, s Settings) error {
+	if w == nil {
+		return nil
+	}
+	var controller desktopwindow.Controller
+	if s.DesktopWidget {
+		var err error
+		controller, err = m.getDesktopController()
+		if err != nil {
+			return err
+		}
+	}
+	w.SetVisibleOnAllWorkspaces(s.DesktopWidget)
+	w.SetAlwaysOnTop(effectiveAlwaysOnTop(s))
+	if controller != nil {
+		controller.SetDesktopLevel(w)
+	}
+	return nil
+}
+
 // SaveSettings validates and persists settings, applying appearance changes live.
 func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
-	m.mu.Lock()
+	m.mu.RLock()
 	current := m.settings
+	w := m.win
+	m.mu.RUnlock()
+	if next.DesktopWidget && !m.DesktopWidgetAvailable() {
+		return current, errors.New("桌面组件模式目前仅支持 macOS")
+	}
+	if next.DesktopWidget && w != nil {
+		if _, err := m.getDesktopController(); err != nil {
+			return current, fmt.Errorf("初始化桌面组件模式失败: %w", err)
+		}
+	}
+
+	m.mu.Lock()
 	next = normalizeSettings(next)
 	next.Expanded = current.Expanded
 	next.HasPosition = current.HasPosition
@@ -648,28 +707,38 @@ func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
 	m.mu.Unlock()
 
 	if err := saveSettingsFile(m.settingsPath, next); err != nil {
-		return next, err
+		m.mu.Lock()
+		m.settings = current
+		m.mu.Unlock()
+		return current, err
+	}
+	if err := m.applyWindowPlacement(w, next); err != nil {
+		m.mu.Lock()
+		m.settings = current
+		m.mu.Unlock()
+		_ = saveSettingsFile(m.settingsPath, current)
+		_ = m.applyWindowPlacement(w, current)
+		return current, err
 	}
 	syncAutoUpdateSetting(next.AutoUpdate)
 
 	m.mu.RLock()
-	w := m.win
-	m.mu.RUnlock()
-	m.mu.RLock()
 	sw := m.settingsWin
 	iw := m.interactWin
+	pinItem := m.pinMenuItem
+	desktopItem := m.desktopMenuItem
 	m.mu.RUnlock()
 	if w != nil {
-		w.SetAlwaysOnTop(next.AlwaysOnTop)
 		w.SetOpacity(float64(next.Opacity) / 100)
 		applyGlassVibrancy(w, next.GlassUI)
 		_ = SettingsEvent.Emit(w, next)
 	}
-	m.mu.RLock()
-	pinItem := m.pinMenuItem
-	m.mu.RUnlock()
 	if pinItem != nil {
 		pinItem.SetChecked(next.AlwaysOnTop)
+		pinItem.SetEnabled(!next.DesktopWidget)
+	}
+	if desktopItem != nil {
+		desktopItem.SetChecked(next.DesktopWidget)
 	}
 	if sw != nil {
 		_ = SettingsEvent.Emit(sw, next)
@@ -699,7 +768,7 @@ func (m *Monitor) OpenSettings() error {
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Title:           "Kimi Glance 设置",
 		Width:           380,
-		Height:          580,
+		Height:          620,
 		MinWidth:        340,
 		MinHeight:       440,
 		DisableMaximize: true,

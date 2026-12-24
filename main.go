@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"log"
 	"os"
+	"runtime"
 
 	"github.com/egoist/mygo"
 )
@@ -73,7 +74,7 @@ func main() {
 			Frameless:       true,
 			Transparent:     true,
 			Vibrancy:        vibrancy,
-			AlwaysOnTop:     monitor.getSettings().AlwaysOnTop,
+			AlwaysOnTop:     effectiveAlwaysOnTop(monitor.getSettings()),
 			SkipTaskbar:     true,
 			AutoHideMenuBar: true,
 			URL:             "/",
@@ -122,15 +123,27 @@ func main() {
 
 func buildTrayMenu(m *Monitor, win *mygo.Window) *mygo.Menu {
 	settings := m.getSettings()
-	pinItem := &mygo.MenuItem{ID: "always-on-top", Label: "窗口置顶", Type: mygo.MenuItemCheckbox, Checked: settings.AlwaysOnTop, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
+	pinItem := &mygo.MenuItem{ID: "always-on-top", Label: "窗口置顶", Type: mygo.MenuItemCheckbox, Checked: settings.AlwaysOnTop, Disabled: settings.DesktopWidget, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
+		enabled := item.Checked
 		go func() {
 			s := m.getSettings()
-			s.AlwaysOnTop = item.Checked
+			s.AlwaysOnTop = enabled
 			_, _ = m.SaveSettings(s)
+		}()
+	}}
+	desktopItem := &mygo.MenuItem{ID: "desktop-widget", Label: "桌面组件模式", Type: mygo.MenuItemCheckbox, Checked: settings.DesktopWidget, Hidden: runtime.GOOS != "darwin", Click: func(item *mygo.MenuItem, _ *mygo.Window) {
+		enabled := item.Checked
+		go func() {
+			s := m.getSettings()
+			s.DesktopWidget = enabled
+			if _, err := m.SaveSettings(s); err != nil {
+				item.SetChecked(!enabled)
+			}
 		}()
 	}}
 	m.mu.Lock()
 	m.pinMenuItem = pinItem
+	m.desktopMenuItem = desktopItem
 	m.mu.Unlock()
 	return mygo.NewMenu([]*mygo.MenuItem{
 		{Label: "显示 / 隐藏", Click: func(*mygo.MenuItem, *mygo.Window) { m.ToggleVisibility() }},
@@ -138,6 +151,7 @@ func buildTrayMenu(m *Monitor, win *mygo.Window) *mygo.Menu {
 		{Label: "设置…", Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) { _ = m.OpenSettings() }},
 		{Label: "检查更新…", Click: func(*mygo.MenuItem, *mygo.Window) { checkForUpdatesNow() }},
 		pinItem,
+		desktopItem,
 		mygo.Separator(),
 		{Label: "打开 Kimi Code 控制台", Click: func(*mygo.MenuItem, *mygo.Window) { go func() { _ = m.OpenConsole() }() }},
 		{Label: "打开订阅与加量包页面", Click: func(*mygo.MenuItem, *mygo.Window) { go func() { _ = m.OpenSubscription() }() }},

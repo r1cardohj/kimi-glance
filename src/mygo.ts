@@ -196,6 +196,7 @@ export interface SessionOverview {
 export interface Settings {
   intervalSec: number;
   alwaysOnTop: boolean;
+  desktopWidget: boolean;
   theme: string;
   opacity: number;
   notifyEnabled: boolean;
@@ -239,6 +240,8 @@ export const Monitor = {
   closeSettings: bind<[], void>("Monitor.CloseSettings", () => []),
   /** ConsumeInteractSessionHint returns and clears the initial session ID for the dialog. */
   consumeInteractSessionHint: bind<[], string>("Monitor.ConsumeInteractSessionHint", () => []),
+  /** DesktopWidgetAvailable reports whether this build supports macOS desktop widgets. */
+  desktopWidgetAvailable: bind<[], boolean>("Monitor.DesktopWidgetAvailable", () => []),
   /** GetRemoteControl fetches and returns the current remote-control status. */
   getRemoteControl: bind<[], RemoteControlStatus>("Monitor.GetRemoteControl", () => []),
   /** GetSessions returns the latest cached live session overview. */

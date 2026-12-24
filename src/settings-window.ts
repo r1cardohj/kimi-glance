@@ -6,6 +6,7 @@ import { icons } from "./icons";
 let settings: Settings = {
   intervalSec: 60,
   alwaysOnTop: true,
+  desktopWidget: false,
   theme: "system",
   opacity: 100,
   notifyEnabled: true,
@@ -51,6 +52,9 @@ function fillForm() {
   el<HTMLInputElement>("sOpacity").value = String(settings.opacity);
   el("sOpacityVal").textContent = `${settings.opacity}%`;
   el("sOnTop").classList.toggle("on", settings.alwaysOnTop);
+  el("sDesktopWidget").classList.toggle("on", settings.desktopWidget);
+  el<HTMLButtonElement>("sOnTop").disabled = settings.desktopWidget;
+  el("sOnTop").classList.toggle("disabled", settings.desktopWidget);
   el("sNotify").classList.toggle("on", settings.notifyEnabled);
   el("sApprovalNotify").classList.toggle("on", settings.approvalNotify);
   el("sGlass").classList.toggle("on", settings.glassUI);
@@ -65,6 +69,7 @@ function buildNext(): Settings {
     intervalSec: Number(el<HTMLSelectElement>("sInterval").value),
     theme: settings.theme,
     alwaysOnTop: el("sOnTop").classList.contains("on"),
+    desktopWidget: el("sDesktopWidget").classList.contains("on"),
     opacity: Number(el<HTMLInputElement>("sOpacity").value),
     notifyEnabled: el("sNotify").classList.contains("on"),
     approvalNotify: el("sApprovalNotify").classList.contains("on"),
@@ -145,6 +150,14 @@ export async function mountSettingsWindow() {
           <button class="switch" id="sOnTop" role="switch" aria-label="窗口始终置顶"></button>
         </div>
 
+        <div class="switch-row" id="sDesktopWidgetRow" title="放在桌面壁纸上方、普通窗口下方，在所有桌面空间显示；位置会自动记忆">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span>桌面组件模式</span>
+            <span class="panel-sub" style="font-size:10.5px;font-weight:400">贴桌面显示，所有桌面空间可见</span>
+          </div>
+          <button class="switch" id="sDesktopWidget" role="switch" aria-label="桌面组件模式"></button>
+        </div>
+
         <div class="switch-row">
           <span>超额系统通知</span>
           <button class="switch" id="sNotify" role="switch" aria-label="超额系统通知"></button>
@@ -211,6 +224,9 @@ export async function mountSettingsWindow() {
 
   if (isMyGo()) {
     settings = await Monitor.getSettings();
+    el("sDesktopWidgetRow").style.display = (await Monitor.desktopWidgetAvailable()) ? "" : "none";
+  } else {
+    el("sDesktopWidgetRow").style.display = "none";
   }
   fillForm();
   if (isMyGo()) {
@@ -220,6 +236,9 @@ export async function mountSettingsWindow() {
       const active = document.activeElement;
       applyLocalTheme(s.theme);
       el("sOnTop").classList.toggle("on", s.alwaysOnTop);
+      el("sDesktopWidget").classList.toggle("on", s.desktopWidget);
+      el<HTMLButtonElement>("sOnTop").disabled = s.desktopWidget;
+      el("sOnTop").classList.toggle("disabled", s.desktopWidget);
       el("sNotify").classList.toggle("on", s.notifyEnabled);
       el("sApprovalNotify").classList.toggle("on", s.approvalNotify);
       el("sGlass").classList.toggle("on", s.glassUI);
@@ -240,6 +259,14 @@ export async function mountSettingsWindow() {
   el("sAlert").addEventListener("change", () => scheduleSave());
   el("sOnTop").addEventListener("click", () => {
     el("sOnTop").classList.toggle("on");
+    scheduleSave();
+  });
+  el("sDesktopWidget").addEventListener("click", () => {
+    const on = !el("sDesktopWidget").classList.contains("on");
+    el("sDesktopWidget").classList.toggle("on", on);
+    settings.desktopWidget = on;
+    el<HTMLButtonElement>("sOnTop").disabled = on;
+    el("sOnTop").classList.toggle("disabled", on);
     scheduleSave();
   });
   el("sNotify").addEventListener("click", () => {
