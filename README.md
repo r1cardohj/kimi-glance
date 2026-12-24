@@ -11,4 +11,12 @@
 ## 下载
 
 - [Windows-x64](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe) (~5MB)
-- **macOS 和 Linux**：版本正在路上，敬请期待。
+- [macOS Apple Silicon（arm64）DMG](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg) (~5MB)
+
+macOS 也可以使用安装脚本一键安装到 `/Applications`（自动校验签名，支持后续自动更新）：
+
+```sh
+curl -fsSL https://github.com/r1cardohj/kimi-glance/releases/latest/download/install.sh | sh
+```
+
+DMG 为 ad-hoc 签名且未公证；如果首次打开被 Gatekeeper 拦截，请右键 `Kimi Glance.app` 选择「打开」。目前未提供 Linux 安装包。
