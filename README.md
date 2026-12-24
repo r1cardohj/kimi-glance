@@ -8,12 +8,7 @@
   <img src="docs/PixPin_2026-12-24_14-00-11.jpg" alt="紧凑悬浮卡" width="316" />
 </p>
 
-## 发版
+## 下载
 
-推送 `v*` tag 会触发 GitHub Actions 自动构建签名更新包并上传到对应 Draft Release，在 GitHub 上点 **Publish** 后客户端自动收到更新（仓库需配置 Secret `MYGO_UPDATER_PRIVATE_KEY`，且 `CHANGELOG.md` 含对应 `## x.y.z` 小节）：
-
-```bash
-git tag v1.0.1 && git push origin v1.0.1
-```
-
-应用内默认每 12 小时自动检查更新，也可在托盘菜单「检查更新…」或设置窗口中手动检查。
+- **Windows**：[点击下载最新安装包（.exe）](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe)（内置自动更新）
+- **macOS 和 Linux**：版本正在路上，敬请期待。

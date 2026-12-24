@@ -28,3 +28,10 @@ jobs:
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
           GOTOOLCHAIN: auto
         run: bun run build -- -platform windows/amd64 -version "${GITHUB_REF_NAME#v}" -upload
+      - name: Upload fixed-name installer alias for README latest link
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "build/windows-amd64/kimi-glance-setup-${GITHUB_REF_NAME#v}-amd64.exe" build/windows-amd64/kimi-glance-setup-windows-amd64.exe
+          gh release upload "${GITHUB_REF_NAME}" build/windows-amd64/kimi-glance-setup-windows-amd64.exe --clobber
