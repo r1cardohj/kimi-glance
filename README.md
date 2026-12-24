@@ -2,6 +2,8 @@
 
 一个基于 [MyGo](https://github.com/egoist/mygo)（Go + WebView）编写的轻量桌面悬浮小工具，随时扫一眼就能知道 **Kimi Code** 的套餐额度、消耗速度和当前会话状态。
 
+[项目主页](https://r1cardohj.github.io/kimi-glance/)
+
 ![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)
 
 <p align="left">

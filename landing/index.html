@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kimi Glance（一瞥）—— Kimi Code 套餐额度、燃尽预测、活跃会话与桌面组件监控。支持 macOS 与 Windows。" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Kimi Glance 一瞥 — 轻量 Kimi Code 额度面板</title>
+    <link rel="canonical" href="https://r1cardohj.github.io/kimi-glance/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kimi Glance 一瞥 — 轻量 Kimi Code 额度面板" />
+    <meta property="og:description" content="额度监控、燃尽预测、活跃会话与远程审批，本该就是 Kimi Code 官方内置的能力。Kimi Glance 先把它们带到你的桌面上。" />
+    <meta property="og:url" content="https://r1cardohj.github.io/kimi-glance/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%231787ff'/%3E%3Crect x='10' y='10' width='3.5' height='11' rx='1.5' fill='white'/%3E%3Crect x='18.5' y='10' width='3.5' height='11' rx='1.5' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css?v=4" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol id="i-logo" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor"/><rect x="10" y="10" width="3.4" height="11" rx="1.5" fill="#fff"/><rect x="18.6" y="10" width="3.4" height="11" rx="1.5" fill="#fff"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.5 1.3-4.5-2-6.2-2.3M15 21v-3.2c0-.8-.1-1.5-.5-2 2.8-.3 5.7-1.4 5.7-6A4.6 4.6 0 0 0 19 6.4 4.3 4.3 0 0 0 18.9 3S17.8 2.7 15 4.1a13 13 0 0 0-6 0C6.2 2.7 5.1 3 5.1 3A4.3 4.3 0 0 0 5 6.4a4.6 4.6 0 0 0-1.2 3.2c0 4.5 2.9 5.7 5.7 6-.4.4-.6 1-.6 2V21"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8A7 7 0 0 1 18.5 7M17.9 16A7 7 0 0 1 5.5 17"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="site-header" id="siteHeader">
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="Kimi Glance 首页">
+          <svg class="brand-mark"><use href="#i-logo" /></svg>
+          <span>Kimi Glance</span>
+          <span class="brand-cn">一瞥</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="打开导航">
+          <span></span><span></span>
+        </button>
+        <nav class="site-nav" id="siteNav" aria-label="主导航">
+          <a href="#features">功能</a>
+          <a href="#desktop">桌面组件</a>
+          <a href="#download">下载</a>
+          <a href="https://github.com/r1cardohj/kimi-glance" target="_blank" rel="noreferrer" class="nav-github">
+            <svg><use href="#i-github" /></svg>GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-glow hero-glow-one"></div>
+        <div class="hero-glow hero-glow-two"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <a class="release-pill" href="https://github.com/r1cardohj/kimi-glance/releases/tag/v1.1.2" target="_blank" rel="noreferrer">
+              <span class="pulse-dot"></span>v1.1.2 正式发布<span class="pill-sep"></span>macOS 首次发布<svg><use href="#i-arrow" /></svg>
+            </a>
+            <h1>一个极致轻量的<br /><span>Kimi Code 额度面板</span></h1>
+            <p class="hero-lead">额度监控、燃尽预测、活跃会话与远程审批，本该就是 Kimi Code 官方内置的能力。Kimi Glance 先把它们带到你的桌面上。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg">
+                <svg><use href="#i-download" /></svg><span><small>下载 macOS 版</small>Apple Silicon · DMG</span>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe">
+                <svg><use href="#i-download" /></svg><span><small>下载 Windows 版</small>Windows · x64</span>
+              </a>
+            </div>
+            <div class="hero-meta">
+              <span><svg><use href="#i-check" /></svg>免费开源</span>
+              <span><svg><use href="#i-check" /></svg>Go + WebView 轻量运行</span>
+              <a href="#download">其他安装方式 →</a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Kimi Glance 界面预览">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="preview-backdrop">
+              <div class="fake-menubar"><span>Kimi Glance</span><span class="menubar-right"><i></i><i></i><i></i>21:32</span></div>
+              <div class="desktop-note note-a"></div>
+              <div class="desktop-note note-b"></div>
+            </div>
+            <div class="mini-native-widget weather-widget">
+              <span class="mini-label">杭州</span><strong>22°</strong><span class="mini-weather">晴间多云</span>
+            </div>
+            <div class="mini-native-widget calendar-widget">
+              <span class="mini-label">12月24日</span><strong>平安</strong><span class="mini-weather">今天 · 2 个日程</span>
+            </div>
+
+            <div class="product-card hero-product">
+              <div class="pc-header">
+                <div class="pc-brand"><svg><use href="#i-logo" /></svg><span class="plan-tag">Allegretto</span></div>
+                <div class="pc-tools"><span title="置顶">⌖</span><span title="刷新">↻</span><span class="pc-chevron">⌄</span><span>×</span></div>
+              </div>
+              <div class="pc-quotas">
+                <div class="pc-quota">
+                  <div class="pc-qhead"><span>5小时</span><strong id="heroFive">3%</strong></div>
+                  <div class="progress"><i id="heroFiveBar" style="width:3%"></i></div>
+                  <div class="pc-sub" id="heroFiveSub">4小时27分后重置</div>
+                </div>
+                <div class="pc-quota">
+                  <div class="pc-qhead"><span>月额度</span><strong id="heroMonth">13%</strong></div>
+                  <div class="progress"><i id="heroMonthBar" style="width:13%"></i></div>
+                  <div class="pc-sub">24天后重置</div>
+                </div>
+              </div>
+              <div class="pc-session"><span class="status-live"><i></i>运行中 1</span><span class="session-sep">·</span><span>桌面组件自动避让</span><b>›</b></div>
+            </div>
+
+            <div class="floating-insight">
+              <div class="insight-icon"><svg><use href="#i-bolt" /></svg></div>
+              <div><span>消耗健康</span><strong id="heroInsight">按当前速率很从容</strong></div>
+              <span class="trend-up" id="heroTrend">安全</span>
+            </div>
+            <div class="floating-chip"><span class="chip-dot"></span>额度本地直达 · 15s 起刷新</div>
+          </div>
+        </div>
+        <div class="container stats-strip">
+          <div><strong>5–6 MB</strong><span>安装包体积</span></div>
+          <div><strong>macOS · Win</strong><span>双平台正式构建</span></div>
+          <div><strong>Ed25519</strong><span>更新包签名校验</span></div>
+          <div><strong>15s 起</strong><span>自定义刷新间隔</span></div>
+        </div>
+      </section>
+
+      <section class="manifesto-section" aria-label="我们的观点">
+        <div class="container">
+          <div class="manifesto-card">
+            <div class="manifesto-icon"><svg><use href="#i-bolt" /></svg></div>
+            <div class="manifesto-text">
+              <span>一个朴素的想法</span>
+              <h2>这些功能，应该由 Kimi Code 官方内置。</h2>
+              <p>查额度不该需要打开网页，了解消耗不该等到被限流，处理审批也不该在多个窗口之间来回切换。状态面板、燃尽预测、会话监控与审批入口，理应成为 Kimi Code 原生产品体验的一部分。官方支持之前，Kimi Glance 先把它们做好。</p>
+            </div>
+            <a class="manifesto-link" href="https://github.com/r1cardohj/kimi-glance" target="_blank" rel="noreferrer">支持这个项目<svg><use href="#i-arrow" /></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section features-section" id="features">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">桌面端先行</span>
+            <h2>先把这些高频能力做完整</h2>
+            <p>在 Kimi Code 官方原生内置之前，Kimi Glance 用一个轻量面板承载这些日常最需要的信息与操作。</p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="feature-card quota-feature">
+              <div class="feature-copy">
+                <span class="feature-number">01</span>
+                <h3>双额度与燃尽预测</h3>
+                <p>5 小时滚动额度与月额度并排展示。按近期消耗速率估算重置前是否够用，不必等到限流才发现。</p>
+                <div class="scenario-tabs" role="group" aria-label="额度演示场景">
+                  <button type="button" class="active" data-scenario="calm">从容</button>
+                  <button type="button" data-scenario="fast">加速</button>
+                  <button type="button" data-scenario="warn">留意</button>
+                </div>
+              </div>
+              <div class="quota-demo">
+                <div class="demo-meter-head"><span>5 小时额度</span><strong id="demoFiveValue">12%</strong></div>
+                <div class="demo-bar"><i id="demoFiveBar" style="width:12%"></i></div>
+                <div class="demo-meter-head second"><span>月度额度</span><strong id="demoMonthValue">24%</strong></div>
+                <div class="demo-bar month"><i id="demoMonthBar" style="width:24%"></i></div>
+                <div class="forecast-box" id="demoForecast">预计重置前仍有充足余量</div>
+              </div>
+            </article>
+
+            <article class="feature-card sessions-feature">
+              <div class="feature-icon blue"><svg><use href="#i-layers" /></svg></div>
+              <h3>活跃会话一目了然</h3>
+              <p>运行中、待审批、待提问和空闲状态实时区分，点击即可直达需要处理的会话。</p>
+              <div class="session-list">
+                <div><i class="s-dot green"></i><span>landing 页面优化</span><em class="tag-run">运行中</em></div>
+                <div><i class="s-dot amber"></i><span>重构发布脚本</span><em class="tag-approve">待审批</em></div>
+                <div><i class="s-dot gray"></i><span>额度预测算法</span><em>空闲</em></div>
+              </div>
+            </article>
+
+            <article class="feature-card forecast-feature">
+              <div class="feature-icon violet">↗</div>
+              <h3>消耗趋势看得见</h3>
+              <p>14 天趋势、Token 统计、模型与项目分布，展开面板就能继续细看。</p>
+              <svg class="spark-chart" viewBox="0 0 320 100" preserveAspectRatio="none" aria-label="消耗趋势示意图">
+                <defs><linearGradient id="areaBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1787ff" stop-opacity=".28"/><stop offset="1" stop-color="#1787ff" stop-opacity="0"/></linearGradient></defs>
+                <path class="grid-line" d="M0 80H320M0 50H320M0 20H320" />
+                <path fill="url(#areaBlue)" d="M0 82 C30 78 42 62 68 67 S108 52 132 58 S174 34 198 42 S240 24 268 29 S300 14 320 16 V100 H0Z" />
+                <path class="trend-line" d="M0 82 C30 78 42 62 68 67 S108 52 132 58 S174 34 198 42 S240 24 268 29 S300 14 320 16" />
+              </svg>
+            </article>
+
+            <article class="feature-card approval-feature">
+              <div class="approval-badge">1 项待确认</div>
+              <h3>审批不来回切窗</h3>
+              <p>等待审批或提问时弹出独立确认卡，命令预览、风险说明和批准选项放在一起。</p>
+              <div class="approval-mock">
+                <div class="mock-cmd">npm run build</div>
+                <div class="mock-actions"><span>批准</span><span>拒绝</span></div>
+              </div>
+            </article>
+
+            <article class="feature-card polish-feature">
+              <div class="feature-icon dark"><svg><use href="#i-refresh" /></svg></div>
+              <h3>细节也像原生工具</h3>
+              <p>毛玻璃、主题跟随、窗口透明度、托盘状态与开机级使用体验，都能按习惯调整。</p>
+              <div class="swatch-row"><i class="swatch blue-s"></i><i class="swatch dark-s"></i><i class="swatch glass-s"></i><span>月之暗面 · 毛玻璃</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="desktop-section" id="desktop">
+        <div class="container">
+          <div class="desktop-copy-grid">
+            <div>
+              <span class="eyebrow dark-eyebrow">macOS 桌面组件模式</span>
+              <h2>放在桌面上，<br />也知道给其他组件让位。</h2>
+              <p>不是浮在所有窗口上面的打扰者。它可以贴在壁纸上方，与天气、日历和谐相处；当其他桌面组件移动过来时，Kimi Glance 会自己挪到最近空位。</p>
+              <ul class="check-list">
+                <li><svg><use href="#i-check" /></svg>位于普通窗口下方，所有桌面空间可见</li>
+                <li><svg><use href="#i-check" /></svg>自动读取原生组件位置，保持 12px 间距</li>
+                <li><svg><use href="#i-check" /></svg>拖动后网格对齐，避让不覆盖偏好位置</li>
+              </ul>
+            </div>
+            <div class="desktop-spec">
+              <span>实现方式</span>
+              <strong>Desktop layer + 实时位置感知</strong>
+              <p>普通窗口机制，不伪装成系统 WidgetKit 组件；刷新频率与交互完全自己掌控。</p>
+            </div>
+          </div>
+
+          <div class="desktop-demo-wrap">
+            <div class="demo-toolbar">
+              <div class="demo-status"><span class="status-indicator" id="avoidDot"></span><span id="avoidStatus">当前布局舒适 · 与原生组件互不干扰</span></div>
+              <button type="button" class="demo-btn" id="avoidDemoBtn">模拟其他组件压过来 <svg><use href="#i-arrow" /></svg></button>
+            </div>
+            <div class="desktop-stage" id="desktopStage">
+              <div class="stage-menubar"><span>Kimi Glance</span><span>文件　编辑　显示</span><span class="stage-clock">12月24日　21:32</span></div>
+              <div class="stage-widgets native-weather"><span>杭州</span><strong>22°</strong><small>大部晴朗 · 最高 25°</small></div>
+              <div class="stage-widgets native-calendar"><span>星期四</span><strong>24</strong><small>平安夜 · 无日程冲突</small></div>
+              <div class="stage-widgets avoid-card" id="avoidCard">
+                <div class="avoid-head"><span class="avoid-logo">Ⅱ</span><span>Allegretto</span><b>↻　⌄</b></div>
+                <div class="avoid-body"><div><span>5小时 <b>3%</b></span><i><em style="width:3%"></em></i></div><div><span>月额度 <b>13%</b></span><i><em style="width:13%"></em></i></div></div>
+                <div class="avoid-foot">● 运行中 1 · 自动避让已开启</div>
+              </div>
+              <div class="stage-toast" id="stageToast">12px 安全间距</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section install-section" id="download">
+        <div class="container">
+          <div class="section-heading">
+            <span class="eyebrow">现在就用</span>
+            <h2>十几秒装好，之后自动更新</h2>
+            <p>所有安装包与自动更新清单均来自 GitHub Releases，更新包经过 Ed25519 签名校验。</p>
+          </div>
+          <div class="download-grid">
+            <article class="download-card mac-card">
+              <div class="os-badge">macOS</div>
+              <h3>macOS Apple Silicon</h3>
+              <p>适配 M 系列芯片（arm64），包含桌面组件模式与系统模板菜单栏图标。</p>
+              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg"><svg><use href="#i-download" /></svg>下载 DMG · v1.1.2</a>
+              <div class="install-option">
+                <span>推荐：一行命令安装（校验签名并自动更新）</span>
+                <div class="command-box"><code id="macCommand">curl -fsSL https://github.com/r1cardohj/kimi-glance/releases/latest/download/install.sh | sh</code><button type="button" class="copy-btn" data-copy="macCommand" aria-label="复制安装命令"><svg><use href="#i-copy" /></svg></button></div>
+              </div>
+              <p class="download-note">DMG 为 ad-hoc 签名。若首次打开被拦截，右键应用选择「打开」。</p>
+            </article>
+            <article class="download-card win-card">
+              <div class="os-badge windows-badge">Windows</div>
+              <h3>Windows x64</h3>
+              <p>原生安装程序，支持自动更新、增量更新与完整额度监控。</p>
+              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe"><svg><use href="#i-download" /></svg>下载安装包 · v1.1.2</a>
+              <div class="install-option">
+                <span>也可以 PowerShell 一行安装</span>
+                <div class="command-box"><code id="winCommand">irm https://github.com/r1cardohj/kimi-glance/releases/latest/download/install.ps1 | iex</code><button type="button" class="copy-btn" data-copy="winCommand" aria-label="复制安装命令"><svg><use href="#i-copy" /></svg></button></div>
+              </div>
+              <p class="download-note">Windows 10 / 11 64 位可用，安装后自动创建应用入口。</p>
+            </article>
+          </div>
+
+          <div class="faq-block">
+            <details><summary>有 Intel Mac 或 Linux 版本吗？<span>+</span></summary><p>当前正式 Release 提供 macOS Apple Silicon（arm64）与 Windows x64。源码基于 Go + MyGo，可自行编译；Linux 安装包暂未发布。</p></details>
+            <details><summary>桌面组件模式和系统小组件有什么区别？<span>+</span></summary><p>它使用普通桌面窗口放到桌面层，因此界面、交互和数据刷新完全由应用控制；不会出现在系统「编辑小组件」列表中。开启后会自动避让其他桌面组件。</p></details>
+            <details><summary>额度数据会上传到别的地方吗？<span>+</span></summary><p>凭证保存在本机，应用直接使用你的本机登录态或自定义 API Key 与 Kimi Code 接口通信。历史与设置保存在本地用户数据目录。</p></details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand"><svg class="brand-mark"><use href="#i-logo" /></svg><div><strong>Kimi Glance 一瞥</strong><span>轻量内置，随时掌握额度。</span></div></div>
+        <div class="footer-links"><a href="https://github.com/r1cardohj/kimi-glance" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://github.com/r1cardohj/kimi-glance/releases" target="_blank" rel="noreferrer">Releases</a><a href="https://github.com/r1cardohj/kimi-glance/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">更新日志</a></div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite">已复制到剪贴板</div>
+    <script src="script.js?v=3"></script>
+  </body>
+</html>
