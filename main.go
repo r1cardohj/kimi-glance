@@ -122,18 +122,22 @@ func main() {
 
 func buildTrayMenu(m *Monitor, win *mygo.Window) *mygo.Menu {
 	settings := m.getSettings()
+	pinItem := &mygo.MenuItem{ID: "always-on-top", Label: "窗口置顶", Type: mygo.MenuItemCheckbox, Checked: settings.AlwaysOnTop, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
+		go func() {
+			s := m.getSettings()
+			s.AlwaysOnTop = item.Checked
+			_, _ = m.SaveSettings(s)
+		}()
+	}}
+	m.mu.Lock()
+	m.pinMenuItem = pinItem
+	m.mu.Unlock()
 	return mygo.NewMenu([]*mygo.MenuItem{
 		{Label: "显示 / 隐藏", Click: func(*mygo.MenuItem, *mygo.Window) { m.ToggleVisibility() }},
 		{Label: "立即刷新", Click: func(*mygo.MenuItem, *mygo.Window) { go m.Refresh() }},
 		{Label: "设置…", Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) { _ = m.OpenSettings() }},
 		{Label: "检查更新…", Click: func(*mygo.MenuItem, *mygo.Window) { checkForUpdatesNow() }},
-		{Label: "窗口置顶", Type: mygo.MenuItemCheckbox, Checked: settings.AlwaysOnTop, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
-			go func() {
-				s := m.getSettings()
-				s.AlwaysOnTop = item.Checked
-				_, _ = m.SaveSettings(s)
-			}()
-		}},
+		pinItem,
 		mygo.Separator(),
 		{Label: "打开 Kimi Code 控制台", Click: func(*mygo.MenuItem, *mygo.Window) { go func() { _ = m.OpenConsole() }() }},
 		{Label: "打开订阅与加量包页面", Click: func(*mygo.MenuItem, *mygo.Window) { go func() { _ = m.OpenSubscription() }() }},

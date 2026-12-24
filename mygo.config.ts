@@ -4,7 +4,7 @@ export default defineConfig({
   name: "Kimi Glance",
   // 已启用自动更新签名，发布后切勿再修改 identifier（签名会绑定它）。
   identifier: "app.kimiglance.desktop",
-  version: "1.1.0",
+  version: "1.1.1",
   updates: {
     publicKey: "YSUyje26j4FDSjR3G3gY3h1VrYyeNNEjoA1VbqMf3pc=",
     github: "r1cardohj/kimi-glance",

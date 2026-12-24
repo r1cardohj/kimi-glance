@@ -53,6 +53,7 @@ type Monitor struct {
 	lastFetch           time.Time
 	win                 *mygo.Window
 	settingsWin         *mygo.Window
+	pinMenuItem         *mygo.MenuItem
 	settingsMu          sync.Mutex
 	interactWin         *mygo.Window
 	interactSessionHint string
@@ -663,6 +664,12 @@ func (m *Monitor) SaveSettings(next Settings) (Settings, error) {
 		w.SetOpacity(float64(next.Opacity) / 100)
 		applyGlassVibrancy(w, next.GlassUI)
 		_ = SettingsEvent.Emit(w, next)
+	}
+	m.mu.RLock()
+	pinItem := m.pinMenuItem
+	m.mu.RUnlock()
+	if pinItem != nil {
+		pinItem.SetChecked(next.AlwaysOnTop)
 	}
 	if sw != nil {
 		_ = SettingsEvent.Emit(sw, next)

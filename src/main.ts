@@ -412,6 +412,23 @@ function applyWindowClass() {
   ui.expandBtn.innerHTML = iconSvg(expanded ? "kimi-chevron-up" : "kimi-chevron-down", 16);
   ui.expandBtn.title = expanded ? "收起为悬浮条" : "展开详情";
   ui.pinBtn.classList.toggle("active", settings.alwaysOnTop);
+  ui.pinBtn.title = settings.alwaysOnTop ? "取消窗口置顶" : "窗口置顶";
+}
+
+async function toggleAlwaysOnTop() {
+  const next = !settings.alwaysOnTop;
+  if (isMyGo()) {
+    try {
+      settings = await Monitor.saveSettings({ ...settings, alwaysOnTop: next });
+    } catch (err) {
+      showToast(`切换置顶失败: ${String(err)}`);
+      return;
+    }
+  } else {
+    settings.alwaysOnTop = next;
+  }
+  applyWindowClass();
+  showToast(next ? "已开启窗口置顶" : "已取消窗口置顶");
 }
 
 async function toggleExpanded(force?: boolean) {
@@ -1150,6 +1167,7 @@ el("rcOpenBtn").addEventListener("click", async () => {
   if (isMyGo()) await Monitor.openRemoteControlURL();
 });
 ui.refreshBtn.addEventListener("click", () => void doRefresh());
+ui.pinBtn.addEventListener("click", () => void toggleAlwaysOnTop());
 el("retryBtn").addEventListener("click", () => void doRefresh());
 el("errorSettingsBtn").addEventListener("click", () => {
   if (isMyGo()) void Monitor.openSettings();
