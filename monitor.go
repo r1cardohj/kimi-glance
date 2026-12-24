@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
 	"net/http"
 	"path/filepath"
 	"sort"
@@ -56,7 +57,11 @@ type Monitor struct {
 	interactWin         *mygo.Window
 	interactSessionHint string
 	tray                *mygo.Tray
+	trayMu              sync.Mutex
+	trayIconKey         string
+	trayTip             string
 	iconPNG             []byte
+	trayLogo            image.Image
 	sessCollector       *SessionCollector
 	sessionOverview     SessionOverview
 	sessTrack           map[string]string
@@ -88,6 +93,7 @@ func NewMonitor(dataDir string, iconPNG []byte) *Monitor {
 		tokens:          newTokenManager(&http.Client{Timeout: 15 * time.Second}),
 		scanner:         scanner,
 		iconPNG:         iconPNG,
+		trayLogo:        decodeTrayLogo(iconPNG),
 		sessCollector:   NewSessionCollector(),
 		sessionOverview: SessionOverview{Items: []SessionItem{}},
 		sessTrack:       make(map[string]string),
@@ -208,6 +214,7 @@ func (m *Monitor) refreshSessions() {
 	if w != nil {
 		_ = SessionsEvent.Emit(w, ov)
 	}
+	m.updateTray()
 
 	if settings.NotifyEnabled && settings.ApprovalNotify && len(newAlerts) > 0 {
 		for i, a := range newAlerts {
@@ -348,6 +355,7 @@ func (m *Monitor) refresh(forceRemote bool) QuotaSnapshot {
 		m.snapshot.NextPollAt = lastFetch.Add(time.Duration(settings.IntervalSec) * time.Second).Format(time.RFC3339)
 		snap := m.copySnapshotLocked()
 		m.mu.Unlock()
+		m.updateTray()
 		m.emit(snap)
 		return snap
 	}
@@ -447,8 +455,8 @@ func (m *Monitor) refresh(forceRemote bool) QuotaSnapshot {
 	if err == nil {
 		saveHistory(m.historyPath, hist)
 		m.sendAlertNotifications(snap.Notices)
-		m.updateTrayTooltip(snap)
 	}
+	m.updateTray()
 	m.emit(snap)
 	return snap
 }
@@ -557,24 +565,48 @@ func (m *Monitor) sendAlertNotifications(notices []string) {
 	go func() { _ = n.Show() }()
 }
 
-func (m *Monitor) updateTrayTooltip(snap QuotaSnapshot) {
+func (m *Monitor) updateTray() {
 	m.mu.RLock()
 	tray := m.tray
+	snap := m.snapshot
+	ov := m.sessionOverview
+	fallback := m.iconPNG
+	logo := m.trayLogo
 	m.mu.RUnlock()
 	if tray == nil {
 		return
 	}
-	parts := []string{"Kimi Glance"}
-	if snap.Limit5h.Present {
-		parts = append(parts, fmt.Sprintf("5小时 %.1f%%", snap.Limit5h.UsedRatio*100))
+
+	m.trayMu.Lock()
+	defer m.trayMu.Unlock()
+
+	tip := formatTrayTooltip(snap, ov)
+	if tip != m.trayTip {
+		tray.SetToolTip(tip)
+		m.trayTip = tip
 	}
-	if snap.MonthTotal.Present {
-		parts = append(parts, fmt.Sprintf("月度 %.1f%%", snap.MonthTotal.UsedRatio*100))
+
+	if !snap.Limit5h.Present {
+		if m.trayIconKey != "default" {
+			if len(fallback) > 0 && tray.SetIcon(fallback, false) == nil {
+				m.trayIconKey = "default"
+			}
+		}
+		return
 	}
-	if !snap.OK && snap.Error != "" {
-		parts = append(parts, "刷新异常")
+
+	remaining := 1 - clampUnit(snap.Limit5h.UsedRatio)
+	key := trayRingIconKey(remaining)
+	if key == m.trayIconKey {
+		return
 	}
-	tray.SetToolTip(strings.Join(parts, " · "))
+	pngBytes, err := renderTrayRingPNG(remaining, logo)
+	if err != nil {
+		return
+	}
+	if err := tray.SetIcon(pngBytes, false); err == nil {
+		m.trayIconKey = key
+	}
 }
 
 func (m *Monitor) emit(snap QuotaSnapshot) {
