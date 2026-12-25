@@ -4,6 +4,27 @@ import { bind, event } from "mygo-runtime";
 
 // ---- Types ----
 
+export interface AndroidUpdateInfo {
+  currentVersionName: string;
+  currentVersionCode: number;
+  latestVersionName: string;
+  latestVersionCode: number;
+  hasUpdate: boolean;
+  url: string;
+  sha256: string;
+  notes: string;
+}
+
+export interface AndroidUpdateStatus {
+  status: string;
+  progress: number;
+  downloadedBytes: number;
+  totalBytes: number;
+  path: string;
+  message: string;
+  url: string;
+}
+
 export interface AndroidWidgetConfig {
   region: string;
   theme: string;
@@ -305,10 +326,14 @@ export const Monitor = {
 
 export const AndroidService = {
   cancelAndroidLogin: bind<[], void>("AndroidService.CancelAndroidLogin", () => []),
+  checkAndroidUpdate: bind<[], AndroidUpdateInfo>("AndroidService.CheckAndroidUpdate", () => []),
   getAndroidConfig: bind<[], AndroidWidgetConfig>("AndroidService.GetAndroidConfig", () => []),
   getAndroidDevices: bind<[], string>("AndroidService.GetAndroidDevices", () => []),
   getAndroidLoginState: bind<[], string>("AndroidService.GetAndroidLoginState", () => []),
   getAndroidState: bind<[], string>("AndroidService.GetAndroidState", () => []),
+  getAndroidUpdateStatus: bind<[], AndroidUpdateStatus>("AndroidService.GetAndroidUpdateStatus", () => []),
+  getAndroidVersion: bind<[], string>("AndroidService.GetAndroidVersion", () => []),
+  installAndroidUpdate: bind<[], void>("AndroidService.InstallAndroidUpdate", () => []),
   logoutAndroid: bind<[], void>("AndroidService.LogoutAndroid", () => []),
   openAndroidLoginPage: bind<[string], void>("AndroidService.OpenAndroidLoginPage", (rawURL: string) => [rawURL]),
   openAndroidRemote: bind<[string], void>("AndroidService.OpenAndroidRemote", (arg0: string) => [arg0]),
@@ -317,6 +342,7 @@ export const AndroidService = {
   saveAndroidConfig: bind<[AndroidWidgetInput], AndroidWidgetConfig>("AndroidService.SaveAndroidConfig", (input: AndroidWidgetInput) => [input]),
   selectAndroidDevice: bind<[string], void>("AndroidService.SelectAndroidDevice", (deviceID: string) => [deviceID]),
   startAndroidLogin: bind<[string], void>("AndroidService.StartAndroidLogin", (region: string) => [region]),
+  startAndroidUpdateDownload: bind<[string, string], void>("AndroidService.StartAndroidUpdateDownload", (rawURL: string, sha256Hex: string) => [rawURL, sha256Hex]),
 } as const;
 
 // ---- Events ----

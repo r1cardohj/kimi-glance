@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application>
         <activity
             android:name="kimi_glance.modules.androidwidget.RemoteWebActivity"
@@ -6,6 +8,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize|stateHidden"
             android:theme="@style/KgRemoteWebTheme" />
+        <provider
+            android:name="kimi_glance.modules.androidwidget.UpdateFileProvider"
+            android:authorities="${applicationId}.updateprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/kg_update_paths" />
+        </provider>
         <receiver
             android:name="kimi_glance.modules.androidwidget.QuotaWidgetProvider"
             android:exported="true">

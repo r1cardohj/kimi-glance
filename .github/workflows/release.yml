@@ -115,6 +115,33 @@ jobs:
           "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | sed -n '1,5p'
           cp "$APK" build/android/kimi-glance-android-arm64.apk
           gh release upload "${GITHUB_REF_NAME}" "$APK" build/android/kimi-glance-android-arm64.apk --clobber
+      - name: Generate and upload Android update manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="build/android/kimi-glance-${GITHUB_REF_NAME#v}.apk"
+          VER="${GITHUB_REF_NAME#v}"
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VER"
+          CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          python3 - "$VER" "$CODE" "$SHA" "$GITHUB_REF_NAME" <<'PY'
+          import json, re, sys
+          ver, code, sha, tag = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"(?ms)^##\s+" + re.escape(ver) + r"\s*\n(.*?)(?=^##\s|\Z)", text)
+          notes = m.group(1).strip() if m else ""
+          data = {
+            "versionName": ver,
+            "versionCode": code,
+            "url": f"https://github.com/r1cardohj/kimi-glance/releases/download/{tag}/kimi-glance-android-arm64.apk",
+            "sha256": sha,
+            "notes": notes,
+            "minSdk": 26,
+          }
+          open("build/android/android-update.json", "w", encoding="utf-8").write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+          PY
+          gh release upload "${GITHUB_REF_NAME}" build/android/android-update.json --repo "${{ github.repository }}" --clobber
 
   publish-release:
     needs: [build-macos, build-android]

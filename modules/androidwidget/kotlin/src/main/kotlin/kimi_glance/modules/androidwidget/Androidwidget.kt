@@ -5,7 +5,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.webkit.CookieManager
+import androidx.core.content.FileProvider
 import dev.mygo.Native
 import org.json.JSONArray
 import org.json.JSONObject
@@ -102,6 +105,35 @@ private class AndroidWidgetBridge : Bridge {
         val uri = Uri.parse(url)
         require(uri.scheme == "https" || uri.scheme == "http") { "只支持打开 http/https 链接" }
         context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    @Suppress("DEPRECATION")
+    override fun getAppVersion(): String {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
+        return JSONObject()
+            .put("versionName", info.versionName ?: "")
+            .put("versionCode", code)
+            .toString()
+    }
+
+    override fun cacheDir(): String = context.cacheDir.absolutePath
+
+    override fun installApk(path: String) {
+        val file = java.io.File(path)
+        require(file.exists() && file.length() > 0L) { "更新安装包不存在或已失效，请重新下载" }
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            throw IllegalStateException("已打开系统设置页：请允许 Kimi Glance「安装未知应用」，然后返回本 App 再次点击「立即安装」")
+        }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updateprovider", file)
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
     }
 }
 

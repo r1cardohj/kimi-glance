@@ -21,4 +21,7 @@ type Bridge interface {
 	UpdateRemoteURL(url string) error
 	GetDevices() (string, error)
 	OpenExternal(url string) error
+	GetAppVersion() (string, error)
+	CacheDir() (string, error)
+	InstallApk(path string) error
 }

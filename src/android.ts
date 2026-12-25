@@ -1,5 +1,5 @@
 import { AndroidService } from "./mygo";
-import type { AndroidWidgetConfig, AndroidWidgetInput } from "./mygo";
+import type { AndroidWidgetConfig, AndroidWidgetInput, AndroidUpdateInfo, AndroidUpdateStatus } from "./mygo";
 
 interface WidgetWindow {
   present?: boolean;
@@ -100,6 +100,12 @@ export async function mountAndroidCompanion(): Promise<void> {
           <button class="ac-icon-btn" id="acSettings" title="设置" aria-label="设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
       </header>
+
+      <button type="button" class="ac-update-banner" id="acUpdateBanner" style="display:none">
+        <span class="ac-update-banner-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14"/></svg></span>
+        <span class="ac-update-banner-text" id="acUpdateBannerText">发现新版本</span>
+        <span class="ac-update-banner-cta">查看更新</span>
+      </button>
 
       <div class="ac-error" id="acError" style="display:none"><span class="ac-error-msg" id="acErrorText"></span><button class="ac-error-btn" id="acErrorRetry">重试</button><button class="ac-error-btn" id="acErrorLogin" style="display:none">登录</button></div>
 
@@ -204,6 +210,10 @@ export async function mountAndroidCompanion(): Promise<void> {
               <label class="ac-field"><span>刷新周期</span><select class="ac-select" id="acInterval"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option><option value="180">3 小时</option></select></label>
             </div>
             <label class="ac-check"><input type="checkbox" id="acShowSessions" /> 小组件底部显示会话状态与时间</label>
+            <div class="ac-update-setting-row">
+              <span id="acSettingVersionText">当前版本 -</span>
+              <button type="button" class="ac-setting-update-btn" id="acSettingCheckUpdate">检查更新</button>
+            </div>
             <div class="ac-settings-note">更换 OAuth 区域会清除当前区域的登录凭证。Token 使用 Android Keystore 加密保存在本机。</div>
             <div class="ac-sheet-actions"><button class="m-btn-secondary" id="acCancelSettings">取消</button><button class="m-btn-primary" id="acSaveSettings">保存</button></div>
           </div>
@@ -230,6 +240,25 @@ export async function mountAndroidCompanion(): Promise<void> {
               <li>在列表中找到 <b>Kimi Glance</b>（刚安装若没看到，可先打开一次本 App）</li>
               <li>拖到桌面合适的位置松手即可</li>
             </ol>
+          </div>
+        </div>
+      </div>
+      <div class="ac-sheet-backdrop" id="acUpdateSheet" style="display:none">
+        <div class="ac-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">应用更新</div><div class="ac-sheet-sub">来自 GitHub Releases 的正式签名安装包</div></div><button class="ac-sheet-close" id="acUpdateClose" aria-label="关闭更新窗口">✕</button></div>
+          <div class="ac-update-body">
+            <div class="ac-update-hero">
+              <div class="ac-update-title-row"><span class="ac-update-title" id="acUpdateTitle">正在检查更新…</span><span class="ac-update-pill" id="acUpdatePill" style="display:none">新版</span></div>
+              <div class="ac-update-sub" id="acUpdateSub"></div>
+            </div>
+            <div class="ac-update-notes" id="acUpdateNotes" style="display:none"></div>
+            <div class="ac-update-progress-wrap" id="acUpdateProgressWrap" style="display:none">
+              <div class="bar-track ac-update-track"><div class="bar-fill ac-update-bar" id="acUpdateBar"></div></div>
+              <div class="ac-update-progress-text" id="acUpdateProgressText">0%</div>
+            </div>
+            <div class="ac-pin-status" id="acUpdateStatus" style="display:none"></div>
+            <button class="m-btn-primary ac-block-btn" id="acUpdatePrimaryBtn">检查中…</button>
+            <button class="m-btn-secondary ac-block-btn ac-update-later-btn" id="acUpdateLaterBtn">关闭</button>
           </div>
         </div>
       </div>
@@ -507,6 +536,9 @@ export async function mountAndroidCompanion(): Promise<void> {
     select("acInterval").value = String(config.intervalMinutes);
     input("acShowSessions").checked = config.showSessions;
     applyTheme(config.theme);
+    void AndroidService.getAndroidVersion()
+      .then((v) => { el("acSettingVersionText").textContent = `当前版本 v${v}`; })
+      .catch(() => { el("acSettingVersionText").textContent = "当前版本"; });
   }
 
   async function refresh() {
@@ -554,6 +586,185 @@ export async function mountAndroidCompanion(): Promise<void> {
       btn.textContent = prevText;
     }
   }
+
+  let updateInfo: AndroidUpdateInfo | null = null;
+  let updateChecking = false;
+  let updatePolling = false;
+  let updatePrimaryMode: "download" | "install" | "recheck" | "none" = "none";
+
+  const cleanUpdateErr = (err: unknown) => String(err).replace(/^Error:\s*/, "");
+  const fmtMB = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+  function setUpdateBox(text: string, kind: "" | "ok" | "err") {
+    const box = el("acUpdateStatus");
+    if (!text) {
+      box.style.display = "none";
+      return;
+    }
+    box.className = `ac-pin-status${kind ? " " + kind : ""}`;
+    box.style.display = "block";
+    box.textContent = text;
+  }
+
+  function setUpdatePrimary(text: string, enabled: boolean, mode: typeof updatePrimaryMode) {
+    const btn = el<HTMLButtonElement>("acUpdatePrimaryBtn");
+    btn.textContent = text;
+    btn.disabled = !enabled;
+    updatePrimaryMode = mode;
+  }
+
+  function applyUpdateStatus(st: AndroidUpdateStatus) {
+    const progressWrap = el("acUpdateProgressWrap");
+    if (st.status === "downloading") {
+      setUpdatePrimary("下载中…", false, "none");
+      progressWrap.style.display = "block";
+      el("acUpdateBar").style.width = `${Math.max(0, Math.min(100, st.progress))}%`;
+      el("acUpdateProgressText").textContent = st.totalBytes > 0
+        ? `${st.progress}% · ${fmtMB(st.downloadedBytes)} / ${fmtMB(st.totalBytes)}`
+        : `${fmtMB(st.downloadedBytes)}（正在下载）`;
+      setUpdateBox("", "");
+    } else if (st.status === "downloaded") {
+      setUpdatePrimary("立即安装", true, "install");
+      progressWrap.style.display = "none";
+      setUpdateBox(st.message || "安装包已下载并校验通过，点击安装后按系统提示确认即可", "ok");
+    } else if (st.status === "error") {
+      progressWrap.style.display = "none";
+      setUpdatePrimary(updateInfo?.hasUpdate ? "重新下载" : "重新检查", true, updateInfo?.hasUpdate ? "download" : "recheck");
+      setUpdateBox(st.message || "下载失败，请检查网络后重试", "err");
+    }
+  }
+
+  async function pollUpdateStatus() {
+    if (updatePolling) return;
+    updatePolling = true;
+    try {
+      while (true) {
+        const st = await AndroidService.getAndroidUpdateStatus();
+        applyUpdateStatus(st);
+        if (st.status !== "downloading") break;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    } catch { /* sheet closed or bridge transient */ } finally {
+      updatePolling = false;
+    }
+  }
+
+  function renderUpdateInfo(info: AndroidUpdateInfo) {
+    const bar = el("acUpdateBanner");
+    if (info.hasUpdate) {
+      bar.style.display = "flex";
+      el("acUpdateBannerText").textContent = `发现新版本 v${info.latestVersionName}`;
+    } else {
+      bar.style.display = "none";
+    }
+
+    el("acUpdateTitle").textContent = info.hasUpdate ? `发现新版本 v${info.latestVersionName}` : "当前已是最新版本";
+    el("acUpdatePill").style.display = info.hasUpdate ? "inline-flex" : "none";
+    el("acUpdateSub").textContent = `当前版本 v${info.currentVersionName}${info.hasUpdate ? ` · 可更新到 v${info.latestVersionName}` : ""}`;
+    const notes = el("acUpdateNotes");
+    if (info.hasUpdate && info.notes) {
+      notes.textContent = info.notes;
+      notes.style.display = "block";
+    } else {
+      notes.style.display = "none";
+    }
+    el("acUpdateProgressWrap").style.display = "none";
+    if (info.hasUpdate) {
+      setUpdatePrimary("下载更新", true, "download");
+      setUpdateBox("正式证书签名，覆盖安装不会丢失登录数据与小组件设置", "");
+    } else {
+      setUpdatePrimary("已是最新版本", false, "none");
+      setUpdateBox("", "");
+    }
+  }
+
+  async function checkAndShowUpdate() {
+    if (updateChecking) return;
+    updateChecking = true;
+    el("acUpdateTitle").textContent = "正在检查更新…";
+    el("acUpdatePill").style.display = "none";
+    el("acUpdateSub").textContent = "";
+    el("acUpdateNotes").style.display = "none";
+    el("acUpdateProgressWrap").style.display = "none";
+    setUpdateBox("", "");
+    setUpdatePrimary("检查中…", false, "none");
+    try {
+      const info = await AndroidService.checkAndroidUpdate();
+      updateInfo = info;
+      renderUpdateInfo(info);
+      const st = await AndroidService.getAndroidUpdateStatus();
+      if (st.status === "downloading") {
+        applyUpdateStatus(st);
+        void pollUpdateStatus();
+      } else if (st.status === "downloaded" && info.hasUpdate && st.url === info.url) {
+        applyUpdateStatus(st);
+      }
+    } catch (err) {
+      el("acUpdateTitle").textContent = "检查更新失败";
+      setUpdatePrimary("重新检查", true, "recheck");
+      setUpdateBox(cleanUpdateErr(err), "err");
+    } finally {
+      updateChecking = false;
+    }
+  }
+
+  function openUpdateSheet() {
+    el("acUpdateSheet").style.display = "flex";
+    void checkAndShowUpdate();
+  }
+
+  async function silentCheckForUpdate() {
+    if (updateChecking) return;
+    try {
+      const info = await AndroidService.checkAndroidUpdate();
+      updateInfo = info;
+      if (info.hasUpdate) {
+        el("acUpdateBannerText").textContent = `发现新版本 v${info.latestVersionName}`;
+        el("acUpdateBanner").style.display = "flex";
+      }
+    } catch { /* silent background check ignores network failures */ }
+  }
+
+  el("acUpdateBanner").onclick = () => openUpdateSheet();
+  el("acSettingCheckUpdate").onclick = () => {
+    el("acSheet").style.display = "none";
+    openUpdateSheet();
+  };
+  el("acUpdateClose").onclick = () => { el("acUpdateSheet").style.display = "none"; };
+  el("acUpdateLaterBtn").onclick = () => { el("acUpdateSheet").style.display = "none"; };
+  el("acUpdatePrimaryBtn").onclick = async () => {
+    if (updatePrimaryMode === "recheck") {
+      void checkAndShowUpdate();
+      return;
+    }
+    if (updatePrimaryMode === "download" && updateInfo) {
+      try {
+        setUpdatePrimary("下载中…", false, "none");
+        el("acUpdateProgressWrap").style.display = "block";
+        setUpdateBox("", "");
+        await AndroidService.startAndroidUpdateDownload(updateInfo.url, updateInfo.sha256);
+        const st = await AndroidService.getAndroidUpdateStatus();
+        applyUpdateStatus(st);
+        if (st.status === "downloading") void pollUpdateStatus();
+      } catch (err) {
+        setUpdatePrimary("重新下载", true, "download");
+        setUpdateBox(cleanUpdateErr(err), "err");
+      }
+      return;
+    }
+    if (updatePrimaryMode === "install") {
+      const btn = el<HTMLButtonElement>("acUpdatePrimaryBtn");
+      btn.disabled = true;
+      try {
+        await AndroidService.installAndroidUpdate();
+        btn.disabled = false;
+      } catch (err) {
+        btn.disabled = false;
+        const msg = cleanUpdateErr(err);
+        setUpdateBox(msg, msg.includes("系统设置") || msg.includes("安装未知应用") ? "" : "err");
+      }
+    }
+  };
 
   el("acLoginHeroBtn").onclick = () => void startOAuth();
   el("acErrorLogin").onclick = () => void startOAuth();
@@ -659,6 +870,7 @@ export async function mountAndroidCompanion(): Promise<void> {
       })();
     });
     if (!config.loggedIn) await startOAuth();
+    setTimeout(() => { void silentCheckForUpdate(); }, 3000);
   } catch (err) {
     el("acError").style.display = "flex";
     el("acErrorText").textContent = String(err);

@@ -44,16 +44,19 @@ type publicRemoteDevice struct {
 }
 
 type AndroidService struct {
-	once        sync.Once
-	bridge      androidwidget.Bridge
-	initErr     error
-	storeMu     sync.Mutex
-	loginMu     sync.Mutex
-	loginRaw    string
-	loginCancel context.CancelFunc
-	refreshMu   sync.Mutex
-	refreshing  bool
-	openMu      sync.Mutex
+	once             sync.Once
+	bridge           androidwidget.Bridge
+	initErr          error
+	storeMu          sync.Mutex
+	loginMu          sync.Mutex
+	loginRaw         string
+	loginCancel      context.CancelFunc
+	refreshMu        sync.Mutex
+	refreshing       bool
+	openMu           sync.Mutex
+	updateMu         sync.Mutex
+	updateStatus     AndroidUpdateStatus
+	updateHTTPClient *http.Client
 }
 
 func (s *AndroidService) nativeBridge() (androidwidget.Bridge, error) {
