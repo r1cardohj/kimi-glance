@@ -4,6 +4,8 @@ import { isMyGo } from "mygo-runtime";
 import { Monitor, events } from "./mygo";
 import type { LocalUsage, QuotaSnapshot, QuotaWindow, RemoteControlStatus, SessionOverview, Settings, TokenUsage } from "./mygo";
 import { icons } from "./icons";
+import { mountAndroidCompanion } from "./android";
+import "./android.css";
 
 type IconName = keyof typeof icons;
 
@@ -13,7 +15,9 @@ function iconSvg(name: IconName, size = 15): string {
 }
 
 const viewMode = new URLSearchParams(location.search).get("view");
-if (viewMode === "settings") {
+if (/Android/.test(navigator.userAgent)) {
+  void mountAndroidCompanion();
+} else if (viewMode === "settings") {
   void mountSettingsWindow();
 } else if (viewMode === "interact") {
   void mountInteractWindow();

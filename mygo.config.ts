@@ -12,6 +12,13 @@ export default defineConfig({
   devUrl: "http://localhost:5173",
   devCommand: "bun run dev:web",
   buildCommand: "bun run build:web",
+  android: {
+    identifier: "app.kimiglance.android",
+    minSdk: 26,
+    cleartextLocalhost: true,
+    splash: "#0B1120",
+    splashDark: "#0B1120",
+  },
   frontendDist: "dist",
   bindings: "src/mygo.ts",
   out: "build",

@@ -4,6 +4,26 @@ import { bind, event } from "mygo-runtime";
 
 // ---- Types ----
 
+export interface AndroidWidgetConfig {
+  region: string;
+  theme: string;
+  remoteUrl: string;
+  remoteDeviceId: string;
+  remoteDeviceAlias: string;
+  intervalMinutes: number;
+  showSessions: boolean;
+  loggedIn: boolean;
+  accountName: string;
+}
+
+export interface AndroidWidgetInput {
+  region: string;
+  theme: string;
+  intervalMinutes: number;
+  showSessions: boolean;
+  remoteDeviceId: string;
+}
+
 export interface ApprovalOption {
   label: string;
   description: string;
@@ -281,6 +301,22 @@ export const Monitor = {
   setRemoteControl: bind<[boolean], RemoteControlStatus>("Monitor.SetRemoteControl", (enabled: boolean) => [enabled]),
   /** ToggleVisibility shows and focuses, or hides, the widget window. */
   toggleVisibility: bind<[], void>("Monitor.ToggleVisibility", () => []),
+} as const;
+
+export const AndroidService = {
+  cancelAndroidLogin: bind<[], void>("AndroidService.CancelAndroidLogin", () => []),
+  getAndroidConfig: bind<[], AndroidWidgetConfig>("AndroidService.GetAndroidConfig", () => []),
+  getAndroidDevices: bind<[], string>("AndroidService.GetAndroidDevices", () => []),
+  getAndroidLoginState: bind<[], string>("AndroidService.GetAndroidLoginState", () => []),
+  getAndroidState: bind<[], string>("AndroidService.GetAndroidState", () => []),
+  logoutAndroid: bind<[], void>("AndroidService.LogoutAndroid", () => []),
+  openAndroidLoginPage: bind<[string], void>("AndroidService.OpenAndroidLoginPage", (rawURL: string) => [rawURL]),
+  openAndroidRemote: bind<[string], void>("AndroidService.OpenAndroidRemote", (arg0: string) => [arg0]),
+  pinAndroidWidget: bind<[], void>("AndroidService.PinAndroidWidget", () => []),
+  refreshAndroidNow: bind<[], void>("AndroidService.RefreshAndroidNow", () => []),
+  saveAndroidConfig: bind<[AndroidWidgetInput], AndroidWidgetConfig>("AndroidService.SaveAndroidConfig", (input: AndroidWidgetInput) => [input]),
+  selectAndroidDevice: bind<[string], void>("AndroidService.SelectAndroidDevice", (deviceID: string) => [deviceID]),
+  startAndroidLogin: bind<[string], void>("AndroidService.StartAndroidLogin", (region: string) => [region]),
 } as const;
 
 // ---- Events ----
