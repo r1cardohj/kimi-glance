@@ -7,6 +7,44 @@ import kotlin.math.abs
 import kotlin.math.max
 
 object QuotaFetcher {
+    private val refreshLock = Any()
+
+    // Headless Worker fallback: MyGoNative.start launches the full UI app, so a killed-app
+    // WorkManager process cannot call the Go core without creating an Activity.
+    private fun bearer(context: Context, forceRefresh: Boolean): String = synchronized(refreshLock) {
+        val store = ConfigStore(context)
+        val cfg = store.json()
+        val nowSec = System.currentTimeMillis() / 1000
+        val access = cfg.optString("accessToken")
+        val expiresAt = cfg.optLong("accessExpiresAt", 0L)
+        if (!forceRefresh && access.isNotEmpty() && (expiresAt == 0L || expiresAt - nowSec > 60)) return access
+        val refresh = cfg.optString("refreshToken")
+        require(refresh.isNotEmpty()) { "请先使用 OAuth 登录 Kimi Code" }
+        val profile = OAuthProfile.of(cfg.optString("region", "mainland-cn"))
+        val response = ApiHttp.request(
+            "${profile.oauthHost}/api/oauth/token",
+            method = "POST",
+            form = mapOf(
+                "client_id" to "17e5f671-d194-4dfb-9706-5516cb48c098",
+                "grant_type" to "refresh_token",
+                "refresh_token" to refresh
+            ),
+            headers = DeviceHeaders.of(context)
+        )
+        require(response.status == 200) { "Token 自动刷新失败 (HTTP ${response.status})" }
+        val data = JSONObject(response.body)
+        val nextAccess = data.optString("access_token")
+        require(nextAccess.isNotEmpty()) { "Token 刷新响应缺少 access_token" }
+        val expiresIn = data.optLong("expires_in", 3600).let { if (it > 0) it else 3600 }
+        cfg.put("accessToken", nextAccess)
+        val nextRefresh = data.optString("refresh_token")
+        if (nextRefresh.isNotEmpty()) cfg.put("refreshToken", nextRefresh)
+        cfg.put("expiresIn", expiresIn)
+        cfg.put("accessExpiresAt", nowSec + expiresIn)
+        store.save(cfg.toString())
+        nextAccess
+    }
+
     fun fetch(context: Context): JSONObject {
         val cfg = ConfigStore(context).json()
         val profile = OAuthProfile.of(cfg.optString("region", "mainland-cn"))
@@ -14,12 +52,9 @@ object QuotaFetcher {
         var five = parseQuotaEntry(payload.optJSONObject("usages")?.optJSONObject("limit_5h"))
         val fiveLimit = parseLimitsWindow(payload.optJSONArray("limits"), 5 * 3600)
         if (fiveLimit != null && (!five.present || fiveLimit.hasCounts)) five = fiveLimit
-        var seven = parseQuotaEntry(payload.optJSONObject("usages")?.optJSONObject("limit_7d"))
-        val sevenLimit = parseLimitsWindow(payload.optJSONArray("limits"), 7 * 86400)
-        if (sevenLimit != null && !seven.present) seven = sevenLimit
         val month = parseQuotaEntry(payload.optJSONObject("usages")?.optJSONObject("limit_month_total"))
         val code = parseQuotaEntry(payload.optJSONObject("usages")?.optJSONObject("limit_month_code"))
-        require(five.present || month.present || seven.present) { "接口响应中没有可用的额度窗口数据" }
+        require(five.present || month.present) { "接口响应中没有可用的额度窗口数据" }
         var planName = "Kimi Code"
         try {
             planName = getWithToken(context, "${profile.apiBase}/me").optString("user_level_name").ifBlank { planName }
@@ -30,7 +65,6 @@ object QuotaFetcher {
             .put("hasData", true)
             .put("planName", planName)
             .put("limit5h", five.toJson())
-            .put("limit7d", seven.toJson())
             .put("monthTotal", month.toJson())
             .put("monthCode", code.toJson())
             .put("monthKimiRatio", kimiRatio)
@@ -38,13 +72,9 @@ object QuotaFetcher {
     }
 
     private fun getWithToken(context: Context, url: String): JSONObject {
-        var response = ApiHttp.request(url, bearer = TokenManager.bearer(context, false))
-        if (response.status == 401) {
-            response = ApiHttp.request(url, bearer = TokenManager.bearer(context, true))
-        }
-        if (response.status != 200) {
-            throw IllegalStateException(TokenManager.errorMessage(response.body, "额度接口请求失败 (HTTP ${response.status})"))
-        }
+        var response = ApiHttp.request(url, bearer = bearer(context, false))
+        if (response.status == 401) response = ApiHttp.request(url, bearer = bearer(context, true))
+        require(response.status == 200) { "额度接口请求失败 (HTTP ${response.status})" }
         return JSONObject(response.body)
     }
 
@@ -58,23 +88,15 @@ object QuotaFetcher {
         val resetTime: String
     ) {
         fun toJson() = JSONObject()
-            .put("present", present)
-            .put("usedRatio", usedRatio)
-            .put("used", used)
-            .put("limit", limit)
-            .put("remaining", remaining)
-            .put("hasCounts", hasCounts)
+            .put("present", present).put("usedRatio", usedRatio).put("used", used)
+            .put("limit", limit).put("remaining", remaining).put("hasCounts", hasCounts)
             .put("resetTime", resetTime)
     }
 
     private fun parseQuotaEntry(value: JSONObject?): Window {
         if (value == null || !value.has("used_ratio")) return Window(false, 0.0, 0, 0, 0, false, "")
-        return Window(
-            true,
-            value.optDouble("used_ratio", 0.0).coerceIn(0.0, 1.0),
-            value.optLong("used", 0), value.optLong("limit", 0), value.optLong("remaining", 0), false,
-            value.optString("reset_time", value.optString("resetTime", ""))
-        )
+        return Window(true, value.optDouble("used_ratio", 0.0).coerceIn(0.0, 1.0), 0, 0, 0, false,
+            value.optString("reset_time", value.optString("resetTime", "")))
     }
 
     private fun parseLimitsWindow(array: JSONArray?, targetSeconds: Long): Window? {
@@ -95,9 +117,7 @@ object QuotaFetcher {
             if (limit > 0) {
                 if (!detail.has("used") && limit > remaining) used = limit - remaining
                 ratio = used.toDouble() / limit
-            } else if (detail.has("used_ratio")) {
-                ratio = detail.optDouble("used_ratio")
-            } else continue
+            } else if (detail.has("used_ratio")) ratio = detail.optDouble("used_ratio") else continue
             best = Window(true, ratio.coerceIn(0.0, 1.0), used, limit, remaining, limit > 0,
                 detail.optString("resetTime", detail.optString("reset_time", "")))
             bestDiff = diff

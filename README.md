@@ -24,7 +24,7 @@ DMG 为 ad-hoc 签名且未公证；如果首次打开被 Gatekeeper 拦截，�
 
 ## 安卓小组件
 
-安卓版与 MyGo Android 工程一起构建，小组件代码位于 `modules/androidwidget` 原生模块中。小组件使用毛玻璃面板和桌面版的两列额度 + 底部会话条布局，后台通过 WorkManager 独立刷新；App 被杀后仍可更新，官方远程控制页面从小组件「远程」入口打开。
+安卓版与 MyGo Android 工程一起构建，小组件代码位于 `modules/androidwidget` 原生模块中。OAuth、Token 刷新、额度解析与官方远程会话协议集中在纯 Go 包 `internal/kimiapi`，桌面鉴权和 Android Go 服务共用。小组件使用毛玻璃面板和桌面版的两列额度 + 底部会话条布局，后台通过 WorkManager 独立刷新；由于 MyGo 的后台入口会启动完整 UI 主程序，无界面 Worker 只保留一层精简的 Token 续期与额度拉取。官方远程控制页面从小组件「远程」入口打开。
 
 ### 构建和运行
 

@@ -2,23 +2,20 @@ package main
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-)
 
-const kimiOAuthClientID = "17e5f671-d194-4dfb-9706-5516cb48c098"
+	"kimi-glance/internal/kimiapi"
+)
 
 type regionProfile struct {
 	Region    string
@@ -241,81 +238,32 @@ func (tm *tokenManager) bearerToken(ctx context.Context, home, region string, se
 }
 
 func (tm *tokenManager) refreshLocked(ctx context.Context, cred *oauthCredential, region string) (string, error) {
-	// Re-read after acquiring the lock: the CLI may have refreshed the file already.
 	if latest, err := readCredentialRetry(cred.Path, 3); err == nil && latest.fresh(tm.now()) {
 		return latest.AccessToken, nil
 	}
-
-	form := url.Values{
-		"client_id":     {kimiOAuthClientID},
-		"grant_type":    {"refresh_token"},
-		"refresh_token": {cred.RefreshToken},
-	}
-	endpoint := strings.TrimRight(tm.oauthHostFor(region), "/") + "/api/oauth/token"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewBufferString(form.Encode()))
+	next, err := kimiapi.RefreshTokens(ctx, tm.httpClient, tm.oauthHostFor(region), cred.RefreshToken, nil)
 	if err != nil {
-		return "", err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept", "application/json")
-
-	resp, err := tm.httpClient.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("刷新登录凭证失败: %w", err)
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return "", err
-	}
-	var payload map[string]any
-	_ = json.Unmarshal(body, &payload)
-	if resp.StatusCode != http.StatusOK {
-		// Cross-process OAuth race: another client may have rotated the refresh
-		// token just before us and already written a fresh access token to disk.
 		if latest, lerr := readCredentialRetry(cred.Path, 2); lerr == nil && latest.fresh(tm.now()) {
 			return latest.AccessToken, nil
 		}
-		msg, _ := payload["error_description"].(string)
-		if msg == "" {
-			msg, _ = payload["error"].(string)
-		}
-		if msg == "" {
-			msg = strings.TrimSpace(string(body))
-			if len(msg) > 120 {
-				msg = msg[:120]
-			}
-		}
-		return "", fmt.Errorf("刷新登录凭证失败 (HTTP %d): %s", resp.StatusCode, msg)
-	}
-	access, _ := payload["access_token"].(string)
-	if access == "" {
-		return "", errors.New("刷新登录凭证响应缺少 access_token")
-	}
-	refresh := cred.RefreshToken
-	if r, ok := payload["refresh_token"].(string); ok && r != "" {
-		refresh = r
-	}
-	expiresIn := numberAsInt64(payload["expires_in"])
-	if expiresIn <= 0 {
-		expiresIn = 3600
+		return "", err
 	}
 	raw := cred.Raw
 	if raw == nil {
 		raw = map[string]any{}
 	}
-	raw["access_token"] = access
-	raw["refresh_token"] = refresh
-	raw["expires_in"] = expiresIn
-	raw["expires_at"] = tm.now().Unix() + expiresIn
-	if tt, ok := payload["token_type"].(string); ok && tt != "" {
-		raw["token_type"] = tt
+	raw["access_token"] = next.AccessToken
+	raw["refresh_token"] = next.RefreshToken
+	raw["expires_in"] = next.ExpiresIn
+	raw["expires_at"] = tm.now().Unix() + next.ExpiresIn
+	if next.TokenType != "" {
+		raw["token_type"] = next.TokenType
 	}
 	data, err := json.MarshalIndent(raw, "", "  ")
 	if err == nil {
 		_ = writeFileAtomic(cred.Path, data, 0o600)
 	}
-	return access, nil
+	return next.AccessToken, nil
 }
 
 func readConfigAPIKey(home string) string {

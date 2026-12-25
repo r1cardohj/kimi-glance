@@ -7,15 +7,18 @@ package androidwidget
 type Bridge interface {
 	GetConfig() (string, error)
 	SaveConfig(config string) error
+	SaveAuthConfig(config string) error
+	SchedulePeriodic() error
 	GetState() (string, error)
+	PublishState(state string) error
+	PublishError(message string) error
 	RefreshNow() error
 	RequestPin() error
 	OpenRemote(url string) error
-	StartLogin(region string) (string, error)
-	PollLogin() (string, error)
-	CancelLogin() error
-	Logout() error
+	SaveSession(cookies string) error
+	LoadSession() (string, error)
+	ClearSession() error
+	UpdateRemoteURL(url string) error
 	GetDevices() (string, error)
-	SelectDevice(deviceId string) error
 	OpenExternal(url string) error
 }

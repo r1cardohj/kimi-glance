@@ -26,7 +26,7 @@ class RemoteWebActivity : Activity() {
             finish()
             return
         }
-        RCSession.applyWebCookies(this, url)
+        applyWebCookiesToManager(this, url)
         CookieManager.getInstance().setAcceptCookie(true)
 
         val root = LinearLayout(this).apply {

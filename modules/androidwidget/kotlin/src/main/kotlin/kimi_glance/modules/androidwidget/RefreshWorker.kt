@@ -19,10 +19,6 @@ class QuotaRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         return try {
             val state = QuotaFetcher.fetch(applicationContext)
             store.saveSuccess(state)
-            try {
-                RCSession.discoverAndSelect(applicationContext)
-            } catch (_: Exception) {
-            }
             QuotaWidgetProvider.renderAll(applicationContext)
             Result.success()
         } catch (e: Exception) {
