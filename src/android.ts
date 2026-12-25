@@ -1,0 +1,517 @@
+import { AndroidService } from "./mygo";
+import type { AndroidWidgetConfig, AndroidWidgetInput } from "./mygo";
+
+interface WidgetWindow {
+  present?: boolean;
+  usedRatio?: number;
+  used?: number;
+  limit?: number;
+  remaining?: number;
+  hasCounts?: boolean;
+  resetTime?: string;
+}
+
+interface WidgetState {
+  hasData?: boolean;
+  stale?: boolean;
+  error?: string;
+  planName?: string;
+  limit5h?: WidgetWindow;
+  monthTotal?: WidgetWindow;
+  monthCode?: WidgetWindow;
+  monthKimiRatio?: number;
+  sessions?: { running?: number; approval?: number; question?: number; topTitle?: string };
+  lastSuccess?: number;
+}
+
+interface RemoteDevice {
+  deviceId: string;
+  alias: string;
+  platform?: string;
+  status?: string;
+}
+
+interface LoginState {
+  status: string;
+  message?: string;
+  userCode?: string;
+  verificationUrl?: string;
+  accountName?: string;
+  remoteDeviceAlias?: string;
+}
+
+function pct(ratio: number, decimals = 0): string {
+  return `${(ratio * 100).toFixed(decimals)}%`;
+}
+
+function severity(ratio: number): string {
+  return ratio >= 0.95 ? "danger" : ratio >= 0.8 ? "warn" : "";
+}
+
+function resetInfo(raw: string | undefined, longFormat = false): string {
+  if (!raw) return "等待数据";
+  const time = new Date(raw).getTime();
+  if (Number.isNaN(time)) return "等待数据";
+  const seconds = Math.round((time - Date.now()) / 1000);
+  if (seconds <= 0) return "即将重置";
+  const days = Math.floor(seconds / 86400);
+  if (days >= 1) return `${days}天后重置`;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (longFormat) return `${hours}小时${minutes}分后重置`;
+  return hours > 0 ? `${hours}小时${minutes}分` : `${Math.max(1, minutes)}分钟`;
+}
+
+function compactReset(raw: string | undefined): string {
+  const value = resetInfo(raw);
+  if (value === "等待数据" || value === "即将重置" || value.includes("后重置")) return value;
+  return `${value}后重置`;
+}
+
+function fmtClock(millis: number | undefined): string {
+  if (!millis) return "--:--";
+  const d = new Date(millis);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+export async function mountAndroidCompanion(): Promise<void> {
+  document.body.classList.add("android-page");
+  const root = document.querySelector<HTMLDivElement>("#app")!;
+  root.innerHTML = `
+    <div class="android-shell">
+      <div class="android-ambient a1"></div><div class="android-ambient a2"></div>
+      <div class="android-card">
+        <header class="ac-header">
+          <span class="brand-logo st-idle" id="acLogo">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="#1783FF"/><rect x="9" y="10.5" width="5" height="8" rx="0.8" fill="#FFF"/><rect x="18" y="10.5" width="5" height="8" rx="0.8" fill="#FFF"/></svg>
+            <span class="logo-badge" id="acBadge" style="display:none">0</span>
+          </span>
+          <span class="plan-badge" id="acPlan">Kimi</span>
+          <span class="ac-stale" id="acStale" style="display:none">缓存</span>
+          <div class="header-spacer"></div>
+          <button class="icon-btn" id="acRefresh" title="立即刷新"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+          <button class="icon-btn" id="acExpand" title="展开详情"><span id="acExpandIcon">⌄</span></button>
+          <button class="icon-btn" id="acSettings" title="设置">⚙</button>
+        </header>
+        <div class="ac-body">
+          <div class="panel-card ac-login-hero" id="acLoginHero">
+            <div class="ac-login-title">登录 Kimi Code</div>
+            <div class="rc-sub">官方 OAuth 授权，一次登录同时配置额度与官方网页版，无需 API Key。</div>
+            <button class="small-btn primary-btn" id="acLoginHeroBtn">OAuth 登录</button>
+          </div>
+
+          <div class="quota-rows">
+            <div class="q-col">
+              <div class="q-row-head"><span class="q-label">5小时</span><span class="q-pct" id="ac5Pct">--%</span></div>
+              <div class="bar-track"><div class="bar-fill" id="ac5Bar"></div></div>
+              <div class="q-sub" id="ac5Reset">滚动窗口</div>
+            </div>
+            <div class="q-col">
+              <div class="q-row-head"><span class="q-label">月额度</span><span class="q-pct" id="acMPct">--%</span></div>
+              <div class="bar-track"><div class="bar-fill month" id="acMBar"></div></div>
+              <div class="q-sub" id="acMReset">共享额度</div>
+            </div>
+          </div>
+
+          <div class="compact-sess-strip" id="acSessStrip">
+            <span class="cs-summary muted" id="acSessSummary">云端额度</span>
+            <span class="cs-divider" id="acSessDivider" style="display:none">·</span>
+            <span class="cs-top-title" id="acSessTitle" style="display:none"></span>
+            <span class="cs-arrow">›</span>
+          </div>
+
+          <div class="ac-error" id="acError" style="display:none"><span id="acErrorText"></span><button id="acErrorRetry">重试</button><button id="acErrorLogin">登录</button></div>
+
+          <div class="ac-details" id="acDetails" style="display:none">
+            <div class="panel-card">
+              <div class="panel-head"><span class="panel-title">5 小时滚动额度</span><span class="month-pct" id="acDetail5Pct">--%</span></div>
+              <div class="bar-track"><div class="bar-fill" id="acDetail5Bar"></div></div>
+              <div class="legend-row"><span id="acDetail5Detail">--</span><span id="acDetail5Reset">--</span></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><span class="panel-title">月度总额度（共享池）</span><span class="month-pct" id="acDetailMPct">--%</span></div>
+              <div class="stack-bar"><div class="stack-code" id="acCodeBar"></div><div class="stack-kimi" id="acKimiBar"></div></div>
+              <div class="legend-row"><span><i class="legend-dot code"></i>Code <b id="acCodeText">--</b></span><span><i class="legend-dot kimi"></i>Kimi <b id="acKimiText">--</b></span></div>
+            </div>
+          </div>
+
+          <div class="panel-card ac-remote-card">
+            <div class="rc-main-row">
+              <div class="rc-left">
+                <div class="rc-title-row"><span class="panel-title">官方远程控制</span><span class="rc-badge" id="acRemoteBadge">OAuth 登录</span></div>
+                <div class="rc-sub" id="acRemoteSub">自动发现当前账号下的在线设备</div>
+              </div>
+              <button class="small-btn primary-btn" id="acOpenRemote">打开</button>
+            </div>
+            <select class="select-input ac-device-select" id="acDeviceSelect" style="display:none"></select>
+          </div>
+
+          <div class="ac-account-row" id="acAccountRow" style="display:none">
+            <span id="acAccountName"></span>
+            <button class="text-link" id="acLogout">退出登录</button>
+          </div>
+
+          <div class="ac-footer">
+            <span id="acUpdated">尚未更新</span>
+            <button class="text-link" id="acPinWidget">添加到桌面</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ac-sheet-backdrop" id="acLoginSheet" style="display:none">
+        <div class="ac-sheet ac-login-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">官方 OAuth 登录</div><div class="ac-sheet-sub">Kimi Code 设备授权（RFC 8628）</div></div><button class="icon-btn" id="acCancelLogin">✕</button></div>
+          <div class="ac-login-body">
+            <div class="ac-login-status" id="acLoginStatus">正在请求设备码…</div>
+            <div class="ac-user-code" id="acUserCode">----</div>
+            <div class="ac-login-tip">点击下方按钮打开 kimi.com 官方授权页，确认页面中的验证码与此处一致后授权。成功后额度与官方网页版会话会自动同步。</div>
+            <button class="small-btn primary-btn ac-login-open" id="acOpenLoginPage" disabled>打开官方授权页</button>
+            <button class="small-btn ac-login-retry" id="acRetryLogin" style="display:none">重新发起登录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ac-sheet-backdrop" id="acSheet" style="display:none">
+        <div class="ac-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">安卓小组件设置</div><div class="ac-sheet-sub">毛玻璃小组件独立后台刷新</div></div><button class="icon-btn" id="acCloseSettings">✕</button></div>
+          <div class="ac-form">
+            <label class="setting-field"><span>OAuth 区域</span><select class="select-input" id="acRegion"><option value="mainland-cn">国内 kimi.com</option><option value="global">国际 kimi.ai</option></select></label>
+            <div class="ac-form-grid">
+              <label class="setting-field"><span>主题</span><select class="select-input" id="acTheme"><option value="system">跟随系统</option><option value="dark">月之暗面</option><option value="light">月之亮面</option></select></label>
+              <label class="setting-field"><span>刷新周期</span><select class="select-input" id="acInterval"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option><option value="180">3 小时</option></select></label>
+            </div>
+            <label class="ac-check"><input type="checkbox" id="acShowSessions" /> 小组件底部显示状态与时间</label>
+            <div class="ac-settings-note">更换 OAuth 区域会清除当前区域的登录凭证。Token 使用 Android Keystore 加密保存在本机。</div>
+            <div class="ac-sheet-actions"><button class="small-btn" id="acCancelSettings">取消</button><button class="small-btn primary-btn" id="acSaveSettings">保存</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="acToast"></div>
+    </div>`;
+
+  let config: AndroidWidgetConfig | null = null;
+  let state: WidgetState = {};
+  let devices: RemoteDevice[] = [];
+  let detailsOpen = false;
+  let refreshing = false;
+  let loginTimer: ReturnType<typeof setTimeout> | null = null;
+  let loginPolling = false;
+  let loginUrl = "";
+  let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const el = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+  const input = (id: string) => el<HTMLInputElement>(id);
+  const select = (id: string) => el<HTMLSelectElement>(id);
+
+  function applyTheme(theme: string) {
+    const resolved = theme === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
+    document.documentElement.dataset.colorScheme = resolved;
+  }
+
+  function toast(message: string) {
+    const t = el("acToast");
+    t.textContent = message;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  async function loadDevices() {
+    try {
+      devices = JSON.parse(await AndroidService.getAndroidDevices()) as RemoteDevice[];
+    } catch {
+      devices = [];
+    }
+  }
+
+  function renderDevices() {
+    const sel = select("acDeviceSelect");
+    sel.innerHTML = "";
+    for (const d of devices) {
+      const option = document.createElement("option");
+      option.value = d.deviceId;
+      option.textContent = `${d.alias || d.deviceId.slice(0, 8)} · 在线`;
+      sel.appendChild(option);
+    }
+    sel.value = config?.remoteDeviceId || "";
+    sel.style.display = devices.length > 1 ? "block" : "none";
+  }
+
+  function render() {
+    const loggedIn = config?.loggedIn === true;
+    if (!loggedIn) state = { hasData: false, limit5h: {}, monthTotal: {} };
+    el("acLoginHero").style.display = loggedIn ? "none" : "block";
+    el("acAccountRow").style.display = loggedIn ? "flex" : "none";
+    el("acAccountName").textContent = loggedIn ? `OAuth 已登录${config?.accountName ? " · " + config.accountName : ""}` : "";
+
+    const five = state.limit5h || {};
+    const month = state.monthTotal || {};
+    const r5 = five.present ? five.usedRatio || 0 : 0;
+    const rm = month.present ? month.usedRatio || 0 : 0;
+    el("acPlan").textContent = state.planName || (loggedIn ? "Kimi Code" : "未登录");
+    el("ac5Pct").textContent = five.present ? pct(r5) : "--";
+    el("acMPct").textContent = month.present ? pct(rm) : "--";
+    for (const [id, bar, ratio, monthBar] of [["ac5Pct", "ac5Bar", r5, false], ["acMPct", "acMBar", rm, true]] as const) {
+      el(id).className = `q-pct ${severity(ratio)}`.trim();
+      el(bar).className = `bar-fill ${monthBar ? "month" : ""} ${severity(ratio)}`.trim();
+      el(bar).style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+    }
+    el("ac5Reset").textContent = compactReset(five.resetTime) === "等待数据" ? "滚动窗口" : compactReset(five.resetTime);
+    el("acMReset").textContent = compactReset(month.resetTime) === "等待数据" ? "共享额度" : compactReset(month.resetTime);
+
+    const s = state.sessions || {};
+    const approval = s.approval || 0, question = s.question || 0, running = s.running || 0;
+    const sum = el("acSessSummary");
+    let cls = "muted", text = "云端额度已连接";
+    if (!loggedIn) text = "登录后自动刷新额度";
+    else if (approval > 0) { text = `待审批 ${approval}`; cls = "warn"; }
+    else if (question > 0) { text = `待回答 ${question}`; cls = "question"; }
+    else if (running > 0) { text = `运行中 ${running}`; cls = "running"; }
+    sum.textContent = text;
+    sum.className = `cs-summary ${cls}`;
+    el("acSessTitle").textContent = s.topTitle || "";
+    el("acSessTitle").style.display = s.topTitle ? "" : "none";
+    el("acSessDivider").style.display = s.topTitle ? "" : "none";
+
+    const badge = el("acBadge");
+    const pending = approval + question;
+    badge.style.display = pending > 0 ? "" : "none";
+    badge.textContent = String(pending);
+    el("acLogo").className = `brand-logo ${approval > 0 ? "st-approval" : question > 0 ? "st-question" : running > 0 ? "st-running" : "st-idle"}`;
+
+    el("acStale").style.display = state.stale || state.error ? "" : "none";
+    el("acError").style.display = state.error ? "flex" : "none";
+    el("acErrorText").textContent = state.error || "";
+    el("acErrorLogin").style.display = state.error && state.error.includes("登录") ? "" : "none";
+
+    el("acDetail5Pct").textContent = five.present ? pct(r5, 1) : "--";
+    el("acDetail5Bar").style.width = `${r5 * 100}%`;
+    el("acDetail5Detail").textContent = five.hasCounts ? `已用 ${five.used} / ${five.limit}（剩余 ${five.remaining}）` : `剩余约 ${pct(1 - r5)}`;
+    el("acDetail5Reset").textContent = resetInfo(five.resetTime, true);
+    el("acDetailMPct").textContent = month.present ? pct(rm, 1) : "--";
+    const code = state.monthCode?.present ? state.monthCode.usedRatio || rm : rm;
+    const kimi = Math.max(0, state.monthKimiRatio || rm - code);
+    el("acCodeBar").style.width = `${Math.min(100, code * 100)}%`;
+    el("acKimiBar").style.width = `${Math.max(0, Math.min(100 - code * 100, kimi * 100))}%`;
+    el("acCodeText").textContent = pct(code, 1);
+    el("acKimiText").textContent = pct(kimi, 1);
+
+    el("acRemoteBadge").textContent = config?.remoteDeviceAlias || (loggedIn ? "未发现设备" : "OAuth 登录");
+    el("acRemoteSub").textContent = config?.remoteDeviceAlias ? `已选择设备 · 在线` : loggedIn ? "在电脑上开启远程控制后自动出现" : "一次登录同步网页版会话";
+    el("acUpdated").textContent = state.lastSuccess ? `更新于 ${fmtClock(state.lastSuccess)}` : "尚未更新";
+    el("acDetails").style.display = detailsOpen ? "flex" : "none";
+    el("acExpandIcon").textContent = detailsOpen ? "⌃" : "⌄";
+    renderDevices();
+  }
+
+  function renderLoginState(ls: LoginState) {
+    const status = el("acLoginStatus");
+    const openBtn = el<HTMLButtonElement>("acOpenLoginPage");
+    el("acRetryLogin").style.display = "none";
+    openBtn.disabled = true;
+    loginUrl = ls.verificationUrl || loginUrl;
+    if (ls.userCode) el("acUserCode").textContent = ls.userCode;
+    switch (ls.status) {
+      case "starting":
+        status.textContent = ls.message || "正在请求官方 OAuth 设备码…";
+        break;
+      case "pending":
+        status.textContent = "等待你在官方页面完成授权（自动轮询中）";
+        openBtn.disabled = !loginUrl;
+        break;
+      case "authenticated":
+        status.textContent = "授权成功，网页版与小组件会话已同步";
+        el("acUserCode").textContent = "✓";
+        break;
+      case "denied":
+        status.textContent = "你拒绝了本次授权请求";
+        el("acRetryLogin").style.display = "";
+        break;
+      case "expired":
+        status.textContent = "设备码已过期，请重新发起登录";
+        el("acRetryLogin").style.display = "";
+        break;
+      case "error":
+        status.textContent = ls.message || "OAuth 登录失败，请重试";
+        el("acRetryLogin").style.display = "";
+        break;
+      default:
+        status.textContent = "登录已取消";
+    }
+  }
+
+  function stopLoginPoll() {
+    if (loginTimer) clearTimeout(loginTimer);
+    loginTimer = null;
+  }
+
+  async function pollLoginUntilDone() {
+    if (loginPolling) return;
+    loginPolling = true;
+    try {
+      while (true) {
+        const ls = JSON.parse(await AndroidService.getAndroidLoginState()) as LoginState;
+        renderLoginState(ls);
+        if (ls.status === "authenticated") {
+          config = await AndroidService.getAndroidConfig();
+          await loadDevices();
+          render();
+          stopLoginPoll();
+          setTimeout(() => { el("acLoginSheet").style.display = "none"; }, 900);
+          toast("OAuth 登录成功，正在同步额度与小组件");
+          await refresh();
+          return;
+        }
+        if (!["pending", "starting"].includes(ls.status)) return;
+        await new Promise((resolve) => { loginTimer = setTimeout(resolve, 1000); });
+      }
+    } catch (err) {
+      el("acLoginStatus").textContent = String(err);
+      el("acRetryLogin").style.display = "";
+    } finally {
+      loginPolling = false;
+    }
+  }
+
+  async function startOAuth() {
+    stopLoginPoll();
+    el("acLoginSheet").style.display = "flex";
+    el("acUserCode").textContent = "----";
+    loginUrl = "";
+    el<HTMLButtonElement>("acOpenLoginPage").disabled = true;
+    renderLoginState({ status: "starting" });
+    try {
+      await AndroidService.startAndroidLogin(config?.region || "mainland-cn");
+      void pollLoginUntilDone();
+    } catch (err) {
+      renderLoginState({ status: "error", message: String(err) });
+    }
+  }
+
+  function fillSettings() {
+    if (!config) return;
+    select("acRegion").value = config.region;
+    select("acTheme").value = config.theme;
+    select("acInterval").value = String(config.intervalMinutes);
+    input("acShowSessions").checked = config.showSessions;
+    applyTheme(config.theme);
+  }
+
+  async function refresh() {
+    if (refreshing || !config?.loggedIn) return;
+    refreshing = true;
+    el("acRefresh").classList.add("busy");
+    const previous = state.lastSuccess || 0;
+    try {
+      await AndroidService.refreshAndroidNow();
+      for (let i = 0; i < 20; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        state = JSON.parse(await AndroidService.getAndroidState()) as WidgetState;
+        if ((state.lastSuccess || 0) !== previous) break;
+      }
+      await loadDevices();
+      render();
+    } catch (err) {
+      toast(String(err));
+    } finally {
+      refreshing = false;
+      el("acRefresh").classList.remove("busy");
+    }
+  }
+
+  async function openRemote() {
+    if (!config?.loggedIn) {
+      await startOAuth();
+      return;
+    }
+    try {
+      await AndroidService.openAndroidRemote("");
+    } catch (err) {
+      toast(String(err).replace(/^Error:\s*/, ""));
+    }
+  }
+
+  el("acLoginHeroBtn").onclick = () => void startOAuth();
+  el("acErrorLogin").onclick = () => void startOAuth();
+  el("acErrorRetry").onclick = () => void refresh();
+  el("acRefresh").onclick = () => void refresh();
+  el("acExpand").onclick = () => { detailsOpen = !detailsOpen; render(); };
+  el("acSettings").onclick = () => { fillSettings(); el("acSheet").style.display = "flex"; };
+  el("acCloseSettings").onclick = () => { el("acSheet").style.display = "none"; };
+  el("acCancelSettings").onclick = () => { el("acSheet").style.display = "none"; };
+  select("acTheme").onchange = () => applyTheme(select("acTheme").value);
+  el("acOpenRemote").onclick = () => void openRemote();
+  el("acSessStrip").onclick = () => void openRemote();
+  select("acDeviceSelect").onchange = async () => {
+    try {
+      await AndroidService.selectAndroidDevice(select("acDeviceSelect").value);
+      config = await AndroidService.getAndroidConfig();
+      render();
+      toast("小组件远程入口已切换设备");
+    } catch (err) { toast(String(err)); }
+  };
+  el("acOpenLoginPage").onclick = async () => {
+    if (!loginUrl) return;
+    try { await AndroidService.openAndroidLoginPage(loginUrl); } catch (err) { toast(String(err)); }
+  };
+  el("acRetryLogin").onclick = () => void startOAuth();
+  el("acCancelLogin").onclick = async () => {
+    stopLoginPoll();
+    el("acLoginSheet").style.display = "none";
+    try { await AndroidService.cancelAndroidLogin(); } catch { /* ignore */ }
+  };
+  el("acLogout").onclick = async () => {
+    try {
+      await AndroidService.logoutAndroid();
+      config = await AndroidService.getAndroidConfig();
+      state = JSON.parse(await AndroidService.getAndroidState()) as WidgetState;
+      devices = [];
+      render();
+      toast("已退出 OAuth 登录并清除本地 Token");
+    } catch (err) { toast(String(err)); }
+  };
+  el("acPinWidget").onclick = async () => {
+    try { await AndroidService.pinAndroidWidget(); toast("请在桌面确认添加小组件"); }
+    catch (err) { toast(String(err).replace(/^Error:\s*/, "")); }
+  };
+  el("acSaveSettings").onclick = async () => {
+    if (!config) return;
+    const regionChanged = select("acRegion").value !== config.region;
+    const payload: AndroidWidgetInput = {
+      region: select("acRegion").value,
+      theme: select("acTheme").value,
+      intervalMinutes: Number(select("acInterval").value),
+      showSessions: input("acShowSessions").checked,
+      remoteDeviceId: config.remoteDeviceId,
+    };
+    try {
+      config = await AndroidService.saveAndroidConfig(payload);
+      applyTheme(config.theme);
+      el("acSheet").style.display = "none";
+      render();
+      toast("设置已保存");
+      if (regionChanged) {
+        state = JSON.parse(await AndroidService.getAndroidState()) as WidgetState;
+        render();
+        await startOAuth();
+      } else if (config.loggedIn) await refresh();
+    } catch (err) { toast(String(err)); }
+  };
+
+  try {
+    config = await AndroidService.getAndroidConfig();
+    applyTheme(config.theme);
+    state = JSON.parse(await AndroidService.getAndroidState()) as WidgetState;
+    await loadDevices();
+    render();
+    setInterval(() => {
+      if (!document.hidden) {
+        void AndroidService.getAndroidState().then((raw) => { state = JSON.parse(raw) as WidgetState; render(); }).catch(() => {});
+      }
+    }, 8000);
+    if (!config.loggedIn) await startOAuth();
+  } catch (err) {
+    el("acError").style.display = "flex";
+    el("acErrorText").textContent = String(err);
+  }
+}

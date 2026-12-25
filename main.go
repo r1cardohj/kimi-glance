@@ -16,6 +16,10 @@ var iconPNG []byte
 var trayPNG []byte
 
 func main() {
+	if runtime.GOOS == "android" {
+		runAndroidApp()
+		return
+	}
 	if os.Getenv("MYGO_GENERATE") == "" {
 		registerUpdater(iconPNG)
 	}
@@ -53,6 +57,7 @@ func main() {
 
 	monitor := NewMonitor(dataDir, trayPNG)
 	mygo.Bind(monitor)
+	mygo.Bind(&AndroidService{})
 
 	app.WhenReady(func() {
 		syncAutoUpdateSetting(monitor.getSettings().AutoUpdate)
