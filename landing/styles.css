@@ -389,3 +389,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .android-section { padding: 78px 0; }
   .android-copy h2 { font-size: 34px; letter-spacing: -1.5px; }
 }
+
+.download-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.android-badge { background: #e8f8ef; color: #14804a; }
+
+@media (max-width: 960px) {
+  .download-grid { grid-template-columns: 1fr; }
+}

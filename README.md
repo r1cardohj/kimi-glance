@@ -14,6 +14,7 @@
 
 - [Windows-x64](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe) (~5MB)
 - [macOS Apple Silicon（arm64）DMG](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg) (~5MB)
+- [Android arm64 APK](https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-android-arm64.apk)（Android 8.0+，arm64-v8a 正式签名安装包）
 
 macOS 也可以使用安装脚本一键安装到 `/Applications`（自动校验签名，支持后续自动更新）：
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Kimi Glance（一瞥）—— Kimi Code 套餐额度、燃尽预测、活跃会话与桌面组件监控。支持 macOS 与 Windows。" />
+    <meta name="description" content="Kimi Glance（一瞥）—— Kimi Code 套餐额度、燃尽预测、活跃会话与桌面组件监控。支持 macOS、Windows 与 Android。" />
     <meta name="theme-color" content="#f5f7fb" />
     <title>Kimi Glance 一瞥 — 轻量 Kimi Code 额度面板</title>
     <link rel="canonical" href="https://r1cardohj.github.io/kimi-glance/" />
@@ -59,8 +59,8 @@
         <div class="hero-glow hero-glow-two"></div>
         <div class="container hero-grid">
           <div class="hero-copy">
-            <a class="release-pill" href="https://github.com/r1cardohj/kimi-glance/releases/tag/v1.1.2" target="_blank" rel="noreferrer">
-              <span class="pulse-dot"></span>v1.1.2 正式发布<span class="pill-sep"></span>macOS 首次发布<svg><use href="#i-arrow" /></svg>
+            <a class="release-pill" href="https://github.com/r1cardohj/kimi-glance/releases/tag/v1.1.3" target="_blank" rel="noreferrer">
+              <span class="pulse-dot"></span>v1.1.3 正式发布<span class="pill-sep"></span>新增安卓小组件<svg><use href="#i-arrow" /></svg>
             </a>
             <h1>一个极致轻量的<br /><span>Kimi Code 额度面板</span></h1>
             <p class="hero-lead">额度监控、燃尽预测、活跃会话与远程审批，本该就是 Kimi Code 官方内置的能力。Kimi Glance 先把它们带到你的桌面上。</p>
@@ -124,7 +124,7 @@
         </div>
         <div class="container stats-strip">
           <div><strong>5–6 MB</strong><span>安装包体积</span></div>
-          <div><strong>macOS · Win</strong><span>双平台正式构建</span></div>
+          <div><strong>macOS · Win · Android</strong><span>多端正式构建</span></div>
           <div><strong>Ed25519</strong><span>更新包签名校验</span></div>
           <div><strong>15s 起</strong><span>自定义刷新间隔</span></div>
         </div>
@@ -269,8 +269,8 @@
               <li><svg><use href="#i-check" /></svg>「添加到桌面」附带一键添加与手动步骤引导</li>
             </ul>
             <div class="android-actions">
-              <a class="btn btn-primary" href="https://github.com/r1cardohj/kimi-glance#安卓小组件" target="_blank" rel="noreferrer">
-                <svg><use href="#i-arrow" /></svg><span>查看安卓构建与使用说明</span>
+              <a class="btn btn-primary" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-android-arm64.apk">
+                <svg><use href="#i-download" /></svg><span>下载安卓 APK · arm64</span>
               </a>
               <span class="android-meta-note">arm64-v8a · minSdk 26 · 16KB 页对齐</span>
             </div>
@@ -290,14 +290,14 @@
           <div class="section-heading">
             <span class="eyebrow">现在就用</span>
             <h2>十几秒装好，之后自动更新</h2>
-            <p>所有安装包与自动更新清单均来自 GitHub Releases，更新包经过 Ed25519 签名校验。</p>
+            <p>安装包均来自 GitHub Releases，桌面端更新包经过 Ed25519 签名校验，Android APK 使用正式证书签名。</p>
           </div>
           <div class="download-grid">
             <article class="download-card mac-card">
               <div class="os-badge">macOS</div>
               <h3>macOS Apple Silicon</h3>
               <p>适配 M 系列芯片（arm64），包含桌面组件模式与系统模板菜单栏图标。</p>
-              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg"><svg><use href="#i-download" /></svg>下载 DMG · v1.1.2</a>
+              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-macos-arm64.dmg"><svg><use href="#i-download" /></svg>下载 DMG · v1.1.3</a>
               <div class="install-option">
                 <span>推荐：一行命令安装（校验签名并自动更新）</span>
                 <div class="command-box"><code id="macCommand">curl -fsSL https://github.com/r1cardohj/kimi-glance/releases/latest/download/install.sh | sh</code><button type="button" class="copy-btn" data-copy="macCommand" aria-label="复制安装命令"><svg><use href="#i-copy" /></svg></button></div>
@@ -308,12 +308,19 @@
               <div class="os-badge windows-badge">Windows</div>
               <h3>Windows x64</h3>
               <p>原生安装程序，支持自动更新、增量更新与完整额度监控。</p>
-              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe"><svg><use href="#i-download" /></svg>下载安装包 · v1.1.2</a>
+              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-setup-windows-amd64.exe"><svg><use href="#i-download" /></svg>下载安装包 · v1.1.3</a>
               <div class="install-option">
                 <span>也可以 PowerShell 一行安装</span>
                 <div class="command-box"><code id="winCommand">irm https://github.com/r1cardohj/kimi-glance/releases/latest/download/install.ps1 | iex</code><button type="button" class="copy-btn" data-copy="winCommand" aria-label="复制安装命令"><svg><use href="#i-copy" /></svg></button></div>
               </div>
               <p class="download-note">Windows 10 / 11 64 位可用，安装后自动创建应用入口。</p>
+            </article>
+            <article class="download-card android-dl-card">
+              <div class="os-badge android-badge">Android</div>
+              <h3>Android arm64</h3>
+              <p>原生毛玻璃小组件、官方 OAuth 登录与内置远程控制，适配小米 17 等 arm64 手机。</p>
+              <a class="btn btn-primary wide" href="https://github.com/r1cardohj/kimi-glance/releases/latest/download/kimi-glance-android-arm64.apk"><svg><use href="#i-download" /></svg>下载 APK · arm64</a>
+              <p class="download-note">Android 8.0+（minSdk 26）· 16KB 页对齐，正式证书签名。</p>
             </article>
           </div>
 
