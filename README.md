@@ -2,7 +2,7 @@
 
 一个基于 [MyGo](https://github.com/egoist/mygo)（Go + WebView）编写的轻量桌面悬浮小工具，随时扫一眼就能知道 **Kimi Code** 的套餐额度、消耗速度和当前会话状态。
 
-![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)
+![平台](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-blue)
 
 <p align="left">
   <img src="docs/PixPin_2026-12-24_14-00-11.jpg" alt="紧凑悬浮卡" width="316" />
@@ -25,6 +25,10 @@ DMG 为 ad-hoc 签名且未公证；如果首次打开被 Gatekeeper 拦截，�
 ## 安卓小组件
 
 安卓版与 MyGo Android 工程一起构建，小组件代码位于 `modules/androidwidget` 原生模块中。OAuth、Token 刷新、额度解析与官方远程会话协议集中在纯 Go 包 `internal/kimiapi`，桌面鉴权和 Android Go 服务共用。小组件使用毛玻璃面板和桌面版的两列额度 + 底部会话条布局，后台通过 WorkManager 独立刷新；由于 MyGo 的后台入口会启动完整 UI 主程序，无界面 Worker 只保留一层精简的 Token 续期与额度拉取。官方远程控制页面从小组件「远程」入口打开。
+
+<p align="left">
+  <img src="docs/android-widget.jpg" alt="安卓毛玻璃桌面小组件实机效果" width="300" />
+</p>
 
 ### 构建和运行
 
