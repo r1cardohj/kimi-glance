@@ -196,6 +196,40 @@ func (c *oauthCredential) fresh(now time.Time) bool {
 	return c.ExpiresAt-now.Unix() > 60
 }
 
+type loginRequiredError struct {
+	msg string
+}
+
+func (e *loginRequiredError) Error() string { return e.msg }
+
+func isLoginRequiredErr(err error) bool {
+	if err == nil {
+		return false
+	}
+	var lre *loginRequiredError
+	if errors.As(err, &lre) {
+		return true
+	}
+	var se *apiStatusError
+	if errors.As(err, &se) && (se.Status == http.StatusUnauthorized || se.Status == http.StatusForbidden) {
+		return true
+	}
+	return false
+}
+
+func isRefreshAuthFailure(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	for _, code := range []string{"(HTTP 400)", "(HTTP 401)", "(HTTP 403)", "invalid_grant"} {
+		if strings.Contains(msg, code) {
+			return true
+		}
+	}
+	return false
+}
+
 func (tm *tokenManager) bearerToken(ctx context.Context, home, region string, settings Settings, forceRefresh bool) (string, error) {
 	settingsAPIKey := strings.TrimSpace(settings.APIKey)
 	fallbackKey := func() string {
@@ -225,6 +259,9 @@ func (tm *tokenManager) bearerToken(ctx context.Context, home, region string, se
 		if key := fallbackKey(); key != "" {
 			return key, nil
 		}
+		if isRefreshAuthFailure(rerr) {
+			return "", &loginRequiredError{msg: "登录凭证已失效，请重新登录（或在设置中填入 API Key）"}
+		}
 		return "", rerr
 	}
 
@@ -232,9 +269,9 @@ func (tm *tokenManager) bearerToken(ctx context.Context, home, region string, se
 		return key, nil
 	}
 	if err != nil && errors.Is(err, os.ErrNotExist) {
-		return "", errors.New("未找到 Kimi Code 登录凭证，请先在 Kimi Code 中运行 /login，或在设置中填入 API Key")
+		return "", &loginRequiredError{msg: "未找到 Kimi 登录凭证，请点击「一键登录」授权，或在设置中填入 API Key"}
 	}
-	return "", errors.New("登录凭证已失效，请在 Kimi Code 中重新运行 /login，或在设置中填入 API Key")
+	return "", &loginRequiredError{msg: "登录凭证不可用或已过期，请点击「一键登录」重新授权，或在设置中填入 API Key"}
 }
 
 func (tm *tokenManager) refreshLocked(ctx context.Context, cred *oauthCredential, region string) (string, error) {

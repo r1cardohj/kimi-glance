@@ -2,6 +2,7 @@ import { isMyGo } from "mygo-runtime";
 import { Monitor, events } from "./mygo";
 import type { Settings } from "./mygo";
 import { icons } from "./icons";
+import { openOAuthLoginDialog } from "./oauth-login";
 
 let settings: Settings = {
   intervalSec: 60,
@@ -204,6 +205,14 @@ export async function mountSettingsWindow() {
         </div>
 
         <div class="setting-field">
+          <div class="setting-label-row"><span>Kimi 账号授权</span><span class="panel-sub" id="sAuthStatus">自动使用本机 OAuth 凭证</span></div>
+          <div style="display:flex;gap:8px">
+            <button class="small-btn primary-btn" id="sOAuthLoginBtn">OAuth 一键登录</button>
+          </div>
+          <div class="setting-hint">与 Kimi Code 共享登录凭证并自动刷新；未安装 Kimi CLI 也可直接在浏览器完成授权。</div>
+        </div>
+
+        <div class="setting-field">
           <div class="setting-label-row"><span>Kimi Code 数据目录</span></div>
           <input class="text-input" id="sHomeDir" placeholder="留空自动检测（~/.kimi-code 或 KIMI_CODE_HOME）" autocomplete="off" />
           <div class="setting-hint">用于读取 OAuth 登录凭证与本地会话 token 记录。</div>
@@ -323,6 +332,15 @@ export async function mountSettingsWindow() {
     const v = Number((e.target as HTMLInputElement).value);
     el("sOpacityVal").textContent = `${v}%`;
     scheduleSave(120);
+  });
+  el("sOAuthLoginBtn").addEventListener("click", () => {
+    if (!isMyGo()) return;
+    openOAuthLoginDialog({
+      onSuccess: () => {
+        el("sAuthStatus").textContent = "已授权登录";
+        el("sOAuthLoginBtn").textContent = "重新登录";
+      },
+    });
   });
   el<HTMLInputElement>("sHomeDir").addEventListener("input", () => scheduleSave(450));
   el<HTMLInputElement>("sApiKey").addEventListener("input", () => scheduleSave(450));
