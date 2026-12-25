@@ -48,7 +48,7 @@ body.android-page #app {
   overflow: visible;
 }
 
-.android-shell {
+body.android-page .android-shell {
   max-width: 560px;
   min-height: 100dvh;
   margin: 0 auto;
@@ -58,14 +58,14 @@ body.android-page #app {
   flex-direction: column;
 }
 
-.ac-topbar {
+body.android-page .ac-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 2px 2px 18px;
 }
-.ac-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+body.android-page .ac-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 body.android-page .ac-brand .brand-logo {
   width: 40px;
   height: 40px;
@@ -94,10 +94,10 @@ body.android-page .ac-brand .logo-badge {
   justify-content: center;
   border: 2px solid var(--m-bg);
 }
-.ac-brand-info { display: flex; flex-direction: column; min-width: 0; }
-.ac-brand-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ac-brand-name { font-size: 18.5px; font-weight: 750; letter-spacing: -0.3px; color: var(--m-text); white-space: nowrap; }
-.ac-plan-pill {
+body.android-page .ac-brand-info { display: flex; flex-direction: column; min-width: 0; }
+body.android-page .ac-brand-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body.android-page .ac-brand-name { font-size: 18.5px; font-weight: 750; letter-spacing: -0.3px; color: var(--m-text); white-space: nowrap; }
+body.android-page .ac-plan-pill {
   max-width: 128px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -110,7 +110,7 @@ body.android-page .ac-brand .logo-badge {
   color: var(--m-accent);
   background: var(--m-accent-soft);
 }
-.ac-stale {
+body.android-page .ac-stale {
   font-size: 10px;
   font-weight: 600;
   color: #D97706;
@@ -119,9 +119,9 @@ body.android-page .ac-brand .logo-badge {
   padding: 2px 6px;
   display: inline-flex;
 }
-.ac-brand-sub { font-size: 12px; color: var(--m-text-2); margin-top: 3px; }
-.ac-top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.ac-icon-btn {
+body.android-page .ac-brand-sub { font-size: 12px; color: var(--m-text-2); margin-top: 3px; }
+body.android-page .ac-top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+body.android-page .ac-icon-btn {
   width: 40px;
   height: 40px;
   border-radius: 13px;
@@ -133,21 +133,21 @@ body.android-page .ac-brand .logo-badge {
   justify-content: center;
   transition: transform 0.1s ease, color 0.15s ease;
 }
-.ac-icon-btn:active { transform: scale(0.94); }
-.ac-icon-btn.open .ac-chev { transform: rotate(180deg); }
-.ac-chev { transition: transform 0.2s ease; }
-.ac-icon-btn.busy svg { animation: ac-spin 0.9s linear infinite; }
+body.android-page .ac-icon-btn:active { transform: scale(0.94); }
+body.android-page .ac-icon-btn.open .ac-chev { transform: rotate(180deg); }
+body.android-page .ac-chev { transition: transform 0.2s ease; }
+body.android-page .ac-icon-btn.busy svg { animation: ac-spin 0.9s linear infinite; }
 @keyframes ac-spin { to { transform: rotate(360deg); } }
 
-.m-card {
+body.android-page .m-card {
   background: var(--m-surface);
   border: 1px solid var(--m-card-border);
   border-radius: 20px;
   box-shadow: var(--m-shadow);
   padding: 20px 18px;
 }
-.ac-body { flex: 1; display: flex; flex-direction: column; }
-.m-btn-primary, .m-btn-secondary {
+body.android-page .ac-body { flex: 1; display: flex; flex-direction: column; }
+body.android-page .m-btn-primary, body.android-page .m-btn-secondary {
   border: 0;
   font: inherit;
   font-weight: 600;
@@ -159,9 +159,9 @@ body.android-page .ac-brand .logo-badge {
   cursor: pointer;
   transition: transform 0.1s ease, opacity 0.15s ease;
 }
-.m-btn-primary:active, .m-btn-secondary:active { transform: scale(0.985); }
-.m-btn-primary { background: #1677FF; color: #fff; min-height: 44px; padding: 0 18px; font-size: 14px; }
-.m-btn-secondary {
+body.android-page .m-btn-primary:active, body.android-page .m-btn-secondary:active { transform: scale(0.985); }
+body.android-page .m-btn-primary { background: #1677FF; color: #fff; min-height: 44px; padding: 0 18px; font-size: 14px; }
+body.android-page .m-btn-secondary {
   background: var(--m-surface);
   color: var(--m-text);
   border: 1px solid var(--m-border);
@@ -170,13 +170,13 @@ body.android-page .ac-brand .logo-badge {
   font-size: 13.5px;
 }
 
-.ac-login-hero {
+body.android-page .ac-login-hero {
   padding: 24px 20px;
   margin-bottom: 14px;
   border-color: rgba(22, 119, 255, 0.16);
   background: linear-gradient(145deg, var(--m-accent-soft), var(--m-surface) 76%);
 }
-.ac-hero-badge {
+body.android-page .ac-hero-badge {
   width: 44px;
   height: 44px;
   border-radius: 14px;
@@ -186,11 +186,11 @@ body.android-page .ac-brand .logo-badge {
   align-items: center;
   justify-content: center;
 }
-.ac-login-title { font-size: 20px; font-weight: 750; color: var(--m-text); margin-top: 14px; letter-spacing: -0.3px; }
-.ac-hero-desc { font-size: 13.5px; line-height: 1.65; color: var(--m-text-2); margin: 8px 0 20px; }
-.ac-hero-btn { width: 100%; min-height: 48px; font-size: 15px; }
+body.android-page .ac-login-title { font-size: 20px; font-weight: 750; color: var(--m-text); margin-top: 14px; letter-spacing: -0.3px; }
+body.android-page .ac-hero-desc { font-size: 13.5px; line-height: 1.65; color: var(--m-text-2); margin: 8px 0 20px; }
+body.android-page .ac-hero-btn { width: 100%; min-height: 48px; font-size: 15px; }
 
-.ac-error {
+body.android-page .ac-error {
   margin: 0 0 14px;
   padding: 11px 14px;
   border-radius: 13px;
@@ -202,13 +202,13 @@ body.android-page .ac-brand .logo-badge {
   align-items: center;
   gap: 10px;
 }
-.ac-error-msg { flex: 1; min-width: 0; }
-.ac-error-btn { flex: none; color: var(--m-accent); font-weight: 650; font-size: 12.5px; padding: 4px 8px; display: inline-block; }
+body.android-page .ac-error-msg { flex: 1; min-width: 0; }
+body.android-page .ac-error-btn { flex: none; color: var(--m-accent); font-weight: 650; font-size: 12.5px; padding: 4px 8px; display: inline-block; }
 
-.ac-quota-card { padding: 20px 18px 14px; margin-bottom: 14px; }
-.quota-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.q-col { min-width: 0; display: flex; flex-direction: column; }
-.q-label { font-size: 12.5px; font-weight: 550; color: var(--m-text-2); }
+body.android-page .ac-quota-card { padding: 20px 18px 14px; margin-bottom: 14px; }
+body.android-page .quota-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+body.android-page .q-col { min-width: 0; display: flex; flex-direction: column; }
+body.android-page .q-label { font-size: 12.5px; font-weight: 550; color: var(--m-text-2); }
 body.android-page #ac5Pct, body.android-page #acMPct {
   font-size: 32px;
   font-weight: 750;
@@ -236,9 +236,9 @@ body.android-page .ac-quota-card .bar-fill, body.android-page .ac-detail-card .b
 body.android-page .ac-quota-card .bar-fill.month { background: #3B8CFF; }
 body.android-page .ac-quota-card .bar-fill.warn { background: #E59A16; }
 body.android-page .ac-quota-card .bar-fill.danger { background: #E5484D; }
-.q-sub { font-size: 11.5px; color: var(--m-faint); margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.android-page .q-sub { font-size: 11.5px; color: var(--m-faint); margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ac-sess-strip {
+body.android-page .ac-sess-strip {
   margin-top: 16px;
   padding: 10px 12px;
   border-radius: 12px;
@@ -263,12 +263,12 @@ body.android-page .cs-summary::before {
   border-radius: 50%;
   background: currentColor;
 }
-.cs-summary.muted { color: var(--m-text-2); }
-.cs-summary.warn { color: #D97706; }
-.cs-summary.question { color: #B45309; }
-.cs-summary.running { color: var(--m-accent); }
-.ac-sess-divider { color: var(--m-faint); font-size: 12px; display: inline; }
-.ac-sess-title {
+body.android-page .cs-summary.muted { color: var(--m-text-2); }
+body.android-page .cs-summary.warn { color: #D97706; }
+body.android-page .cs-summary.question { color: #B45309; }
+body.android-page .cs-summary.running { color: var(--m-accent); }
+body.android-page .ac-sess-divider { color: var(--m-faint); font-size: 12px; display: inline; }
+body.android-page .ac-sess-title {
   display: block;
   flex: 0 1 auto;
   min-width: 0;
@@ -278,26 +278,26 @@ body.android-page .cs-summary::before {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ac-sess-arrow { margin-left: auto; font-size: 17px; color: var(--m-faint); flex: none; }
+body.android-page .ac-sess-arrow { margin-left: auto; font-size: 17px; color: var(--m-faint); flex: none; }
 
-.ac-details { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-.ac-detail-card { padding: 16px; }
-.ac-detail-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--m-text); }
-.ac-detail-head strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--m-accent); }
-.ac-detail-legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--m-text-2); margin-top: 8px; }
-.stack-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--m-track); margin-top: 12px; }
-.stack-code { background: #1677FF; transition: width 0.3s ease; }
-.stack-kimi { background: #5BC0EB; transition: width 0.3s ease; }
-.ac-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
-.ac-dot.code { background: #1677FF; }
-.ac-dot.kimi { background: #5BC0EB; }
+body.android-page .ac-details { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+body.android-page .ac-detail-card { padding: 16px; }
+body.android-page .ac-detail-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--m-text); }
+body.android-page .ac-detail-head strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--m-accent); }
+body.android-page .ac-detail-legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--m-text-2); margin-top: 8px; }
+body.android-page .stack-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--m-track); margin-top: 12px; }
+body.android-page .stack-code { background: #1677FF; transition: width 0.3s ease; }
+body.android-page .stack-kimi { background: #5BC0EB; transition: width 0.3s ease; }
+body.android-page .ac-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+body.android-page .ac-dot.code { background: #1677FF; }
+body.android-page .ac-dot.kimi { background: #5BC0EB; }
 
-.ac-remote-card { margin-bottom: 12px; }
-.rc-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rc-left { flex: 1; min-width: 0; }
-.rc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.rc-title { font-size: 15.5px; font-weight: 700; color: var(--m-text); }
-.rc-badge {
+body.android-page .ac-remote-card { margin-bottom: 12px; }
+body.android-page .rc-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.android-page .rc-left { flex: 1; min-width: 0; }
+body.android-page .rc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.android-page .rc-title { font-size: 15.5px; font-weight: 700; color: var(--m-text); }
+body.android-page .rc-badge {
   font-size: 11px;
   font-weight: 600;
   padding: 2.5px 7px;
@@ -305,10 +305,10 @@ body.android-page .cs-summary::before {
   color: var(--m-accent);
   background: var(--m-accent-soft);
 }
-.rc-sub { font-size: 12px; line-height: 1.45; color: var(--m-text-2); margin-top: 5px; }
-.ac-open-btn { flex: none; min-height: 38px; padding: 0 16px; font-size: 13px; border-radius: 11px; }
+body.android-page .rc-sub { font-size: 12px; line-height: 1.45; color: var(--m-text-2); margin-top: 5px; }
+body.android-page .ac-open-btn { flex: none; min-height: 38px; padding: 0 16px; font-size: 13px; border-radius: 11px; }
 
-.ac-device-trigger {
+body.android-page .ac-device-trigger {
   display: flex;
   align-items: center;
   width: 100%;
@@ -319,8 +319,8 @@ body.android-page .cs-summary::before {
   background: var(--m-accent-soft);
   text-align: left;
 }
-.ac-device-trigger:active { transform: scale(0.99); }
-.ac-device-icon {
+body.android-page .ac-device-trigger:active { transform: scale(0.99); }
+body.android-page .ac-device-icon {
   flex: none;
   display: flex;
   align-items: center;
@@ -331,12 +331,12 @@ body.android-page .cs-summary::before {
   background: #1677FF;
   color: #fff;
 }
-.ac-device-trigger-text { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: 11px; }
-.ac-device-trigger-name { font-size: 13.5px; font-weight: 650; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ac-device-trigger-sub { font-size: 11.5px; color: var(--m-text-2); margin-top: 2px; }
-.ac-device-chevron { display: flex; color: var(--m-faint); margin-left: 8px; }
+body.android-page .ac-device-trigger-text { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: 11px; }
+body.android-page .ac-device-trigger-name { font-size: 13.5px; font-weight: 650; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.android-page .ac-device-trigger-sub { font-size: 11.5px; color: var(--m-text-2); margin-top: 2px; }
+body.android-page .ac-device-chevron { display: flex; color: var(--m-faint); margin-left: 8px; }
 
-.ac-account-row {
+body.android-page .ac-account-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -344,13 +344,13 @@ body.android-page .cs-summary::before {
   font-size: 12.5px;
   color: var(--m-text-2);
 }
-.ac-logout-btn { font-size: 12.5px; color: #E5484D; padding: 6px 8px; }
+body.android-page .ac-logout-btn { font-size: 12.5px; color: #E5484D; padding: 6px 8px; }
 
-.ac-footer { margin-top: auto; padding-top: 18px; }
-.ac-pin-btn { width: 100%; min-height: 46px; font-size: 14px; color: var(--m-text-2); }
+body.android-page .ac-footer { margin-top: auto; padding-top: 18px; }
+body.android-page .ac-pin-btn { width: 100%; min-height: 46px; font-size: 14px; color: var(--m-text-2); }
 
 /* Bottom sheets */
-.ac-sheet-backdrop {
+body.android-page .ac-sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -361,7 +361,7 @@ body.android-page .cs-summary::before {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
-.ac-sheet {
+body.android-page .ac-sheet {
   width: 100%;
   max-width: 560px;
   max-height: 90dvh;
@@ -371,16 +371,16 @@ body.android-page .cs-summary::before {
   color: var(--m-text);
   box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.24);
 }
-.ac-sheet-head {
+body.android-page .ac-sheet-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 20px 20px 14px;
 }
-.ac-sheet-title { font-size: 18px; font-weight: 700; color: var(--m-text); }
-.ac-sheet-sub { font-size: 12.5px; line-height: 1.45; color: var(--m-text-2); margin-top: 4px; }
-.ac-sheet-close {
+body.android-page .ac-sheet-title { font-size: 18px; font-weight: 700; color: var(--m-text); }
+body.android-page .ac-sheet-sub { font-size: 12.5px; line-height: 1.45; color: var(--m-text-2); margin-top: 4px; }
+body.android-page .ac-sheet-close {
   flex: none;
   width: 34px;
   height: 34px;
@@ -393,9 +393,9 @@ body.android-page .cs-summary::before {
   justify-content: center;
 }
 
-.ac-login-body { padding: 4px 22px max(28px, env(safe-area-inset-bottom)); text-align: center; }
-.ac-login-status { font-size: 13px; color: var(--m-text-2); min-height: 22px; }
-.ac-user-code {
+body.android-page .ac-login-body { padding: 4px 22px max(28px, env(safe-area-inset-bottom)); text-align: center; }
+body.android-page .ac-login-status { font-size: 13px; color: var(--m-text-2); min-height: 22px; }
+body.android-page .ac-user-code {
   font-size: 36px;
   font-weight: 750;
   letter-spacing: 3px;
@@ -406,15 +406,15 @@ body.android-page .cs-summary::before {
   padding: 20px 12px;
   margin: 18px 0;
 }
-.ac-login-tip { font-size: 12.5px; line-height: 1.7; color: var(--m-text-2); text-align: left; margin: 0 0 18px; }
-.ac-block-btn { display: block; width: 100%; min-height: 46px; font-size: 14.5px; }
-.ac-login-open:disabled { opacity: 0.48; }
-.ac-retry-btn { display: block; width: 100%; margin-top: 10px; }
+body.android-page .ac-login-tip { font-size: 12.5px; line-height: 1.7; color: var(--m-text-2); text-align: left; margin: 0 0 18px; }
+body.android-page .ac-block-btn { display: block; width: 100%; min-height: 46px; font-size: 14.5px; }
+body.android-page .ac-login-open:disabled { opacity: 0.48; }
+body.android-page .ac-retry-btn { display: block; width: 100%; margin-top: 10px; }
 
-.ac-form { padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
-.ac-field { display: block; margin-bottom: 14px; }
-.ac-field > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--m-text-2); margin-bottom: 7px; }
-.ac-select {
+body.android-page .ac-form { padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
+body.android-page .ac-field { display: block; margin-bottom: 14px; }
+body.android-page .ac-field > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--m-text-2); margin-bottom: 7px; }
+body.android-page .ac-select {
   width: 100%;
   box-sizing: border-box;
   min-height: 44px;
@@ -425,15 +425,15 @@ body.android-page .cs-summary::before {
   border: 1px solid var(--m-border);
   font-size: 14px;
 }
-.ac-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ac-check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--m-text); margin: 4px 0 14px; }
-.ac-check input { width: 18px; height: 18px; accent-color: #1677FF; }
-.ac-settings-note { font-size: 11.5px; line-height: 1.6; color: var(--m-faint); margin-bottom: 18px; }
-.ac-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ac-sheet-actions button { min-height: 44px; font-size: 14px; }
+body.android-page .ac-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+body.android-page .ac-check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--m-text); margin: 4px 0 14px; }
+body.android-page .ac-check input { width: 18px; height: 18px; accent-color: #1677FF; }
+body.android-page .ac-settings-note { font-size: 11.5px; line-height: 1.6; color: var(--m-faint); margin-bottom: 18px; }
+body.android-page .ac-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body.android-page .ac-sheet-actions button { min-height: 44px; font-size: 14px; }
 
-.ac-device-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
-.ac-device-option {
+body.android-page .ac-device-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
+body.android-page .ac-device-option {
   display: flex;
   align-items: center;
   width: 100%;
@@ -443,8 +443,8 @@ body.android-page .cs-summary::before {
   background: var(--m-surface-2);
   text-align: left;
 }
-.ac-device-option.selected { border-color: var(--m-accent); background: var(--m-accent-soft); }
-.ac-device-option-icon {
+body.android-page .ac-device-option.selected { border-color: var(--m-accent); background: var(--m-accent-soft); }
+body.android-page .ac-device-option-icon {
   flex: none;
   display: flex;
   align-items: center;
@@ -455,11 +455,11 @@ body.android-page .cs-summary::before {
   background: var(--m-surface);
   color: var(--m-accent);
 }
-.ac-device-option.selected .ac-device-option-icon { background: #1677FF; color: #fff; }
-.ac-device-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: 12px; }
-.ac-device-option-name { font-size: 14.5px; font-weight: 600; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ac-device-option-sub { font-size: 12px; color: var(--m-text-2); margin-top: 3px; }
-.ac-device-check {
+body.android-page .ac-device-option.selected .ac-device-option-icon { background: #1677FF; color: #fff; }
+body.android-page .ac-device-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; margin-left: 12px; }
+body.android-page .ac-device-option-name { font-size: 14.5px; font-weight: 600; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.android-page .ac-device-option-sub { font-size: 12px; color: var(--m-text-2); margin-top: 3px; }
+body.android-page .ac-device-check {
   flex: none;
   display: flex;
   align-items: center;
@@ -470,17 +470,17 @@ body.android-page .cs-summary::before {
   border-radius: 50%;
   border: 1.5px solid var(--m-faint);
 }
-.ac-device-option.selected .ac-device-check { border-color: #1677FF; background: #1677FF; }
-.ac-device-empty { padding: 18px 6px; font-size: 13px; line-height: 1.6; text-align: center; color: var(--m-text-2); }
+body.android-page .ac-device-option.selected .ac-device-check { border-color: #1677FF; background: #1677FF; }
+body.android-page .ac-device-empty { padding: 18px 6px; font-size: 13px; line-height: 1.6; text-align: center; color: var(--m-text-2); }
 
-.ac-pin-body { padding: 4px 22px max(28px, env(safe-area-inset-bottom)); }
-.ac-pin-desc { font-size: 12.5px; line-height: 1.65; color: var(--m-text-2); margin-bottom: 14px; }
-.ac-pin-status { font-size: 12.5px; line-height: 1.65; text-align: left; padding: 11px 12px; border-radius: 11px; margin-top: 12px; background: var(--m-surface-2); }
-.ac-pin-status.ok { color: #18864B; background: rgba(24, 134, 75, 0.1); }
-.ac-pin-status.err { color: #D9383A; background: rgba(229, 72, 77, 0.1); }
-.ac-pin-subhead { font-size: 12.5px; line-height: 1.6; color: var(--m-text-2); margin: 18px 0 8px; }
-.ac-pin-steps { font-size: 12.5px; line-height: 1.75; color: var(--m-text-2); margin: 0; padding-left: 20px; }
-.ac-pin-steps li { margin-bottom: 4px; }
+body.android-page .ac-pin-body { padding: 4px 22px max(28px, env(safe-area-inset-bottom)); }
+body.android-page .ac-pin-desc { font-size: 12.5px; line-height: 1.65; color: var(--m-text-2); margin-bottom: 14px; }
+body.android-page .ac-pin-status { font-size: 12.5px; line-height: 1.65; text-align: left; padding: 11px 12px; border-radius: 11px; margin-top: 12px; background: var(--m-surface-2); }
+body.android-page .ac-pin-status.ok { color: #18864B; background: rgba(24, 134, 75, 0.1); }
+body.android-page .ac-pin-status.err { color: #D9383A; background: rgba(229, 72, 77, 0.1); }
+body.android-page .ac-pin-subhead { font-size: 12.5px; line-height: 1.6; color: var(--m-text-2); margin: 18px 0 8px; }
+body.android-page .ac-pin-steps { font-size: 12.5px; line-height: 1.75; color: var(--m-text-2); margin: 0; padding-left: 20px; }
+body.android-page .ac-pin-steps li { margin-bottom: 4px; }
 
 body.android-page .toast, body.android-page #acToast {
   position: fixed;
@@ -505,7 +505,7 @@ body.android-page #acToast.show {
   transform: translateX(-50%) translateY(0);
 }
 
-.ac-update-banner {
+body.android-page .ac-update-banner {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -518,12 +518,12 @@ body.android-page #acToast.show {
   color: var(--m-accent);
   text-align: left;
 }
-.ac-update-banner:active { transform: scale(0.99); }
-.ac-update-banner-icon { display: flex; align-items: center; flex: none; }
-.ac-update-banner-text { flex: 1; font-size: 13px; font-weight: 650; color: var(--m-text); }
-.ac-update-banner-cta { font-size: 12.5px; font-weight: 650; flex: none; }
+body.android-page .ac-update-banner:active { transform: scale(0.99); }
+body.android-page .ac-update-banner-icon { display: flex; align-items: center; flex: none; }
+body.android-page .ac-update-banner-text { flex: 1; font-size: 13px; font-weight: 650; color: var(--m-text); }
+body.android-page .ac-update-banner-cta { font-size: 12.5px; font-weight: 650; flex: none; }
 
-.ac-update-setting-row {
+body.android-page .ac-update-setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -534,13 +534,13 @@ body.android-page #acToast.show {
   color: var(--m-text-2);
   margin-bottom: 12px;
 }
-.ac-setting-update-btn { color: var(--m-accent); font-weight: 650; font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+body.android-page .ac-setting-update-btn { color: var(--m-accent); font-weight: 650; font-size: 13px; padding: 6px 10px; border-radius: 8px; }
 
-.ac-update-body { padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
-.ac-update-hero { margin-bottom: 14px; }
-.ac-update-title-row { display: flex; align-items: center; gap: 8px; }
-.ac-update-title { font-size: 18px; font-weight: 750; color: var(--m-text); letter-spacing: -0.2px; }
-.ac-update-pill {
+body.android-page .ac-update-body { padding: 4px 20px max(26px, env(safe-area-inset-bottom)); }
+body.android-page .ac-update-hero { margin-bottom: 14px; }
+body.android-page .ac-update-title-row { display: flex; align-items: center; gap: 8px; }
+body.android-page .ac-update-title { font-size: 18px; font-weight: 750; color: var(--m-text); letter-spacing: -0.2px; }
+body.android-page .ac-update-pill {
   display: inline-flex;
   font-size: 11px;
   font-weight: 650;
@@ -549,8 +549,8 @@ body.android-page #acToast.show {
   color: var(--m-accent);
   background: var(--m-accent-soft);
 }
-.ac-update-sub { font-size: 12.5px; color: var(--m-text-2); margin-top: 5px; }
-.ac-update-notes {
+body.android-page .ac-update-sub { font-size: 12.5px; color: var(--m-text-2); margin-top: 5px; }
+body.android-page .ac-update-notes {
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--m-text-2);
@@ -562,8 +562,8 @@ body.android-page #acToast.show {
   overflow-y: auto;
   margin-bottom: 16px;
 }
-.ac-update-progress-wrap { margin: 4px 0 16px; }
-.ac-update-track { height: 8px; border-radius: 999px; background: var(--m-track); overflow: hidden; }
+body.android-page .ac-update-progress-wrap { margin: 4px 0 16px; }
+body.android-page .ac-update-track { height: 8px; border-radius: 999px; background: var(--m-track); overflow: hidden; }
 body.android-page #acUpdateBar { height: 100%; background: #1677FF; border-radius: inherit; width: 0; transition: width 0.25s ease; }
-.ac-update-progress-text { font-size: 12px; color: var(--m-text-2); text-align: right; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.ac-update-later-btn { display: block; width: 100%; margin-top: 10px; }
+body.android-page .ac-update-progress-text { font-size: 12px; color: var(--m-text-2); text-align: right; margin-top: 8px; font-variant-numeric: tabular-nums; }
+body.android-page .ac-update-later-btn { display: block; width: 100%; margin-top: 10px; }
