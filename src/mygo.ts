@@ -68,6 +68,15 @@ export interface DayStat {
   requests: number;
 }
 
+export interface DesktopLoginState {
+  status: string;
+  userCode: string;
+  verificationUrl: string;
+  message: string;
+  region: string;
+  expiresIn: number;
+}
+
 export interface ExtraUsage {
   present: boolean;
   balanceCents: number;
@@ -161,6 +170,7 @@ export interface QuotaSnapshot {
   fetchedAt: string;
   nextPollAt: string;
   error: string;
+  needsLogin: boolean;
   profileError: string;
   planName: string;
   nickname: string;
@@ -274,6 +284,8 @@ export interface UpdateStatus {
 
 /** Monitor is bound to the frontend as Monitor. */
 export const Monitor = {
+  /** CancelDesktopLogin cancels the in-progress OAuth login flow, if any. */
+  cancelDesktopLogin: bind<[], void>("Monitor.CancelDesktopLogin", () => []),
   /** CheckForUpdates opens the native update window and runs a manual check. */
   checkForUpdates: bind<[], void>("Monitor.CheckForUpdates", () => []),
   /** CloseInteractDialog closes the dialog window without touching the pending interaction. */
@@ -284,6 +296,8 @@ export const Monitor = {
   consumeInteractSessionHint: bind<[], string>("Monitor.ConsumeInteractSessionHint", () => []),
   /** DesktopWidgetAvailable reports whether this build supports macOS desktop widgets. */
   desktopWidgetAvailable: bind<[], boolean>("Monitor.DesktopWidgetAvailable", () => []),
+  /** GetDesktopLoginState returns the current OAuth login flow state. */
+  getDesktopLoginState: bind<[], DesktopLoginState>("Monitor.GetDesktopLoginState", () => []),
   /** GetRemoteControl fetches and returns the current remote-control status. */
   getRemoteControl: bind<[], RemoteControlStatus>("Monitor.GetRemoteControl", () => []),
   /** GetSessions returns the latest cached live session overview. */
@@ -298,6 +312,8 @@ export const Monitor = {
   hideWindow: bind<[], void>("Monitor.HideWindow", () => []),
   /** OpenConsole opens the Kimi Code Console in the default browser. */
   openConsole: bind<[], void>("Monitor.OpenConsole", () => []),
+  /** OpenDesktopLoginURL opens an http(s) URL in the system browser. */
+  openDesktopLoginURL: bind<[string], void>("Monitor.OpenDesktopLoginURL", (rawURL: string) => [rawURL]),
   /** OpenInteractDialog opens (or focuses) the standalone approval / question dialog window. */
   openInteractDialog: bind<[string], void>("Monitor.OpenInteractDialog", (sessionID: string) => [sessionID]),
   /** OpenRemoteControlURL opens the current remote control link in the system browser. */
@@ -320,6 +336,8 @@ export const Monitor = {
   setExpanded: bind<[boolean], Settings>("Monitor.SetExpanded", (expanded: boolean) => [expanded]),
   /** SetRemoteControl starts or stops the Remote Control tunnel via local API. */
   setRemoteControl: bind<[boolean], RemoteControlStatus>("Monitor.SetRemoteControl", (enabled: boolean) => [enabled]),
+  /** StartDesktopLogin starts the OAuth device authorization flow in the background. */
+  startDesktopLogin: bind<[string], void>("Monitor.StartDesktopLogin", (region: string) => [region]),
   /** ToggleVisibility shows and focuses, or hides, the widget window. */
   toggleVisibility: bind<[], void>("Monitor.ToggleVisibility", () => []),
 } as const;
@@ -358,4 +376,6 @@ export const events = {
   sessions: event<SessionOverview>("sessions"),
   /** RemoteControlEvent pushes remote-control tunnel state to the widget page. */
   remoteControl: event<RemoteControlStatus>("remoteControl"),
+  /** DesktopLoginEvent pushes desktop OAuth login state changes to open windows. */
+  desktopLogin: event<DesktopLoginState>("desktopLogin"),
 } as const;

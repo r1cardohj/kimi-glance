@@ -88,6 +88,7 @@ type QuotaSnapshot struct {
 	FetchedAt      string         `json:"fetchedAt"`
 	NextPollAt     string         `json:"nextPollAt"`
 	Error          string         `json:"error"`
+	NeedsLogin     bool           `json:"needsLogin"`
 	ProfileError   string         `json:"profileError"`
 	PlanName       string         `json:"planName"`
 	Nickname       string         `json:"nickname"`

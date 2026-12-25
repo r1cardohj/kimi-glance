@@ -5,6 +5,7 @@ import { Monitor, events } from "./mygo";
 import type { LocalUsage, QuotaSnapshot, QuotaWindow, RemoteControlStatus, SessionOverview, Settings, TokenUsage } from "./mygo";
 import { icons } from "./icons";
 import { mountAndroidCompanion } from "./android";
+import { openOAuthLoginDialog } from "./oauth-login";
 import "./android.css";
 
 type IconName = keyof typeof icons;
@@ -81,6 +82,7 @@ app.innerHTML = `
         <div class="error-box" id="compactError">
           <div id="compactErrorText" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden"></div>
           <div class="error-actions">
+            <button class="small-btn primary-btn" id="errorLoginBtn" style="display:none">一键登录</button>
             <button class="small-btn primary-btn" id="retryBtn">重试</button>
             <button class="small-btn" id="errorSettingsBtn">打开设置</button>
           </div>
@@ -647,6 +649,9 @@ function renderSnapshot() {
     ui.compactRows.style.display = "none";
     ui.compactError.classList.add("show");
     ui.compactErrorText.textContent = s.error || "获取额度失败";
+    const needsLogin = !!s.needsLogin || s.error.includes("登录") || s.error.includes("凭证");
+    el("errorLoginBtn").style.display = needsLogin ? "" : "none";
+    el("retryBtn").classList.toggle("primary-btn", !needsLogin);
       return;
   }
 
@@ -1184,6 +1189,19 @@ el("retryBtn").addEventListener("click", () => void doRefresh());
 el("errorSettingsBtn").addEventListener("click", () => {
   if (isMyGo()) void Monitor.openSettings();
 });
+el("errorLoginBtn").addEventListener("click", () => {
+  if (!isMyGo()) return;
+  void (async () => {
+    if (!settings.expanded) {
+      try { settings = await Monitor.setExpanded(true); } catch { /* keep current size */ }
+    }
+    openOAuthLoginDialog({
+      onSuccess: async () => {
+        await doRefresh().catch(() => {});
+      },
+    });
+  })();
+});
 ui.closeBtn.addEventListener("click", async () => {
   if (isMyGo()) await Monitor.hideWindow();
 });
@@ -1257,6 +1275,7 @@ function demoSnapshot(): QuotaSnapshot {
     fetchedAt: new Date(now).toISOString(),
     nextPollAt: new Date(now + 45000).toISOString(),
     error: "",
+    needsLogin: false,
     profileError: "",
     planName: "Allegretto",
     nickname: "Preview",

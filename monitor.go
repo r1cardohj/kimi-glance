@@ -38,6 +38,9 @@ var SessionsEvent = mygo.NewEvent[SessionOverview]("sessions")
 // RemoteControlEvent pushes remote-control tunnel state to the widget page.
 var RemoteControlEvent = mygo.NewEvent[RemoteControlStatus]("remoteControl")
 
+// DesktopLoginEvent pushes desktop OAuth login state changes to open windows.
+var DesktopLoginEvent = mygo.NewEvent[DesktopLoginState]("desktopLogin")
+
 // Monitor is bound to the frontend as Monitor.
 type Monitor struct {
 	mu           sync.RWMutex
@@ -86,6 +89,11 @@ type Monitor struct {
 	desktopControllerOnce sync.Once
 	desktopController     desktopwindow.Controller
 	desktopControllerErr  error
+
+	loginMu     sync.Mutex
+	loginState  DesktopLoginState
+	loginCancel context.CancelFunc
+	openURL     func(string) error
 }
 
 func NewMonitor(dataDir string, iconPNG []byte) *Monitor {
@@ -111,6 +119,8 @@ func NewMonitor(dataDir string, iconPNG []byte) *Monitor {
 		rcClient:        NewRemoteControlClient(),
 		rcStatus:        RemoteControlStatus{State: "unavailable", Source: "none"},
 		stopCh:          make(chan struct{}),
+		loginState:      DesktopLoginState{Status: "idle"},
+		openURL:         mygo.Shell.OpenExternal,
 	}
 }
 
@@ -338,6 +348,12 @@ func (m *Monitor) stop() {
 		m.layoutTimer.Stop()
 	}
 	m.mu.Unlock()
+	m.loginMu.Lock()
+	if m.loginCancel != nil {
+		m.loginCancel()
+		m.loginCancel = nil
+	}
+	m.loginMu.Unlock()
 	select {
 	case <-m.stopCh:
 	default:
@@ -410,9 +426,12 @@ func (m *Monitor) refresh(forceRemote bool) QuotaSnapshot {
 		raw, err = fetchUsages(ctx, m.client, profile.BaseURL, token)
 		var se *apiStatusError
 		if err != nil && errors.As(err, &se) && se.Status == http.StatusUnauthorized {
-			if freshToken, ferr := m.tokens.bearerToken(ctx, home, profile.Region, settings, true); ferr == nil {
+			freshToken, ferr := m.tokens.bearerToken(ctx, home, profile.Region, settings, true)
+			if ferr == nil {
 				token = freshToken
 				raw, err = fetchUsages(ctx, m.client, profile.BaseURL, token)
+			} else if isLoginRequiredErr(ferr) {
+				err = ferr
 			}
 		}
 		wg.Wait()
@@ -437,6 +456,7 @@ func (m *Monitor) refresh(forceRemote bool) QuotaSnapshot {
 	if err != nil {
 		m.snapshot.OK = false
 		m.snapshot.Error = friendlyError(err)
+		m.snapshot.NeedsLogin = isLoginRequiredErr(err)
 		m.snapshot.Forecast = computeForecast(m.history, m.snapshot.Limit5h, now)
 		if !m.snapshot.HasData {
 			m.snapshot.HasData = false
@@ -445,6 +465,7 @@ func (m *Monitor) refresh(forceRemote bool) QuotaSnapshot {
 		m.snapshot.HasData = true
 		m.snapshot.OK = true
 		m.snapshot.Error = ""
+		m.snapshot.NeedsLogin = false
 		m.snapshot.FetchedAt = now.Format(time.RFC3339)
 		m.snapshot.Limit5h = usageRes.Limit5h
 		m.snapshot.Limit7d = usageRes.Limit7d
