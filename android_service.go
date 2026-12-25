@@ -54,7 +54,6 @@ type AndroidService struct {
 	refreshMu   sync.Mutex
 	refreshing  bool
 	openMu      sync.Mutex
-	opening     bool
 }
 
 func (s *AndroidService) nativeBridge() (androidwidget.Bridge, error) {
@@ -604,41 +603,31 @@ func (s *AndroidService) SelectAndroidDevice(deviceID string) error {
 }
 
 func (s *AndroidService) OpenAndroidRemote(_ string) error {
-	if _, err := s.nativeBridge(); err != nil {
+	b, err := s.nativeBridge()
+	if err != nil {
 		return err
 	}
 	s.openMu.Lock()
-	if s.opening {
-		s.openMu.Unlock()
-		return nil
+	defer s.openMu.Unlock()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 22*time.Second)
+	defer cancel()
+
+	m, _ := s.configMap()
+	client, _, err := s.coreClient(regionOf(m))
+	if err != nil {
+		return err
 	}
-	s.opening = true
-	s.openMu.Unlock()
-	go func() {
-		defer func() {
-			s.openMu.Lock()
-			s.opening = false
-			s.openMu.Unlock()
-		}()
-		b, err := s.nativeBridge()
-		if err != nil {
-			return
-		}
-		m, _ := s.configMap()
-		client, _, err := s.coreClient(regionOf(m))
-		if err != nil {
-			return
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
-		defer cancel()
-		if _, err := client.ExchangeRemoteSession(ctx); err != nil {
-			return
-		}
-		_ = s.writeRemoteDevices(ctx, client, "")
-		m, _ = s.configMap()
-		_ = b.OpenRemote(toString(m["remoteUrl"]))
-	}()
-	return nil
+	if _, err := client.ExchangeRemoteSession(ctx); err != nil {
+		return err
+	}
+	_ = s.writeRemoteDevices(ctx, client, "")
+	m, _ = s.configMap()
+	remoteURL := toString(m["remoteUrl"])
+	if remoteURL == "" {
+		return errors.New("未找到可打开的远程控制地址，请确认有在线设备")
+	}
+	return b.OpenRemote(remoteURL)
 }
 
 func (s *AndroidService) OpenAndroidLoginPage(rawURL string) error {

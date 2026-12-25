@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KgRemoteWebTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kg_remote_window_bg</item>
+        <item name="android:colorPrimary">#1677FF</item>
+        <item name="android:colorAccent">#1677FF</item>
+        <item name="android:windowFullscreen">false</item>
+    </style>
+</resources>

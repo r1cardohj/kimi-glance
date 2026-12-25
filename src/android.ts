@@ -79,135 +79,151 @@ export async function mountAndroidCompanion(): Promise<void> {
   const root = document.querySelector<HTMLDivElement>("#app")!;
   root.innerHTML = `
     <div class="android-shell">
-      <div class="android-ambient a1"></div><div class="android-ambient a2"></div>
-      <div class="android-card">
-        <header class="ac-header">
+      <header class="ac-topbar">
+        <div class="ac-brand">
           <span class="brand-logo st-idle" id="acLogo">
             <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="#1783FF"/><rect x="9" y="10.5" width="5" height="8" rx="0.8" fill="#FFF"/><rect x="18" y="10.5" width="5" height="8" rx="0.8" fill="#FFF"/></svg>
             <span class="logo-badge" id="acBadge" style="display:none">0</span>
           </span>
-          <span class="plan-badge" id="acPlan">Kimi</span>
-          <span class="ac-stale" id="acStale" style="display:none">缓存</span>
-          <div class="header-spacer"></div>
-          <button class="icon-btn" id="acRefresh" title="立即刷新"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
-          <button class="icon-btn" id="acExpand" title="展开详情"><span id="acExpandIcon">⌄</span></button>
-          <button class="icon-btn" id="acSettings" title="设置">⚙</button>
-        </header>
-        <div class="ac-body">
-          <div class="panel-card ac-login-hero" id="acLoginHero">
-            <div class="ac-login-title">登录 Kimi Code</div>
-            <div class="rc-sub">官方 OAuth 授权，一次登录同时配置额度与官方网页版，无需 API Key。</div>
-            <button class="small-btn primary-btn" id="acLoginHeroBtn">OAuth 登录</button>
+          <div class="ac-brand-info">
+            <div class="ac-brand-title-row">
+              <span class="ac-brand-name">Kimi Glance</span>
+              <span class="ac-plan-pill" id="acPlan">Kimi</span>
+              <span class="ac-stale" id="acStale" style="display:none">缓存</span>
+            </div>
+            <div class="ac-brand-sub" id="acUpdated">尚未更新</div>
           </div>
+        </div>
+        <div class="ac-top-actions">
+          <button class="ac-icon-btn" id="acRefresh" title="立即刷新" aria-label="立即刷新"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+          <button class="ac-icon-btn" id="acExpand" title="展开详情" aria-label="展开详情"><svg class="ac-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button class="ac-icon-btn" id="acSettings" title="设置" aria-label="设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        </div>
+      </header>
 
+      <div class="ac-error" id="acError" style="display:none"><span class="ac-error-msg" id="acErrorText"></span><button class="ac-error-btn" id="acErrorRetry">重试</button><button class="ac-error-btn" id="acErrorLogin" style="display:none">登录</button></div>
+
+      <div class="ac-body">
+        <section class="m-card ac-login-hero" id="acLoginHero">
+          <div class="ac-hero-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></div>
+          <div class="ac-login-title">登录 Kimi Code</div>
+          <p class="ac-hero-desc">官方 OAuth 授权登录，一次完成额度查询与官方网页会话同步，无需填写 API Key。</p>
+          <button class="m-btn-primary ac-hero-btn" id="acLoginHeroBtn">OAuth 一键登录</button>
+        </section>
+
+        <section class="m-card ac-quota-card" id="acQuotaCard">
           <div class="quota-rows">
             <div class="q-col">
-              <div class="q-row-head"><span class="q-label">5小时</span><span class="q-pct" id="ac5Pct">--%</span></div>
+              <div class="q-label">5 小时</div>
+              <div class="q-pct" id="ac5Pct">--</div>
               <div class="bar-track"><div class="bar-fill" id="ac5Bar"></div></div>
               <div class="q-sub" id="ac5Reset">滚动窗口</div>
             </div>
             <div class="q-col">
-              <div class="q-row-head"><span class="q-label">月额度</span><span class="q-pct" id="acMPct">--%</span></div>
+              <div class="q-label">月额度</div>
+              <div class="q-pct" id="acMPct">--</div>
               <div class="bar-track"><div class="bar-fill month" id="acMBar"></div></div>
               <div class="q-sub" id="acMReset">共享额度</div>
             </div>
           </div>
-
-          <div class="compact-sess-strip" id="acSessStrip">
+          <div class="ac-sess-strip" id="acSessStrip">
             <span class="cs-summary muted" id="acSessSummary">云端额度</span>
-            <span class="cs-divider" id="acSessDivider" style="display:none">·</span>
-            <span class="cs-top-title" id="acSessTitle" style="display:none"></span>
-            <span class="cs-arrow">›</span>
+            <span class="ac-sess-divider" id="acSessDivider" style="display:none">·</span>
+            <span class="ac-sess-title" id="acSessTitle" style="display:none"></span>
+            <span class="ac-sess-arrow">›</span>
           </div>
+        </section>
 
-          <div class="ac-error" id="acError" style="display:none"><span id="acErrorText"></span><button id="acErrorRetry">重试</button><button id="acErrorLogin">登录</button></div>
-
-          <div class="ac-details" id="acDetails" style="display:none">
-            <div class="panel-card">
-              <div class="panel-head"><span class="panel-title">5 小时滚动额度</span><span class="month-pct" id="acDetail5Pct">--%</span></div>
-              <div class="bar-track"><div class="bar-fill" id="acDetail5Bar"></div></div>
-              <div class="legend-row"><span id="acDetail5Detail">--</span><span id="acDetail5Reset">--</span></div>
+        <div class="ac-details" id="acDetails" style="display:none">
+          <div class="m-card ac-detail-card">
+            <div class="ac-detail-head"><span>5 小时滚动额度</span><strong id="acDetail5Pct">--</strong></div>
+            <div class="bar-track"><div class="bar-fill" id="acDetail5Bar"></div></div>
+            <div class="ac-detail-legend"><span id="acDetail5Detail">--</span><span id="acDetail5Reset">--</span></div>
+          </div>
+          <div class="m-card ac-detail-card">
+            <div class="ac-detail-head"><span>月度共享池拆分</span><strong id="acDetailMPct">--</strong></div>
+            <div class="stack-bar"><div class="stack-code" id="acCodeBar"></div><div class="stack-kimi" id="acKimiBar"></div></div>
+            <div class="ac-detail-legend">
+              <span><i class="ac-dot code"></i>Code <b id="acCodeText">--</b></span>
+              <span><i class="ac-dot kimi"></i>Kimi <b id="acKimiText">--</b></span>
             </div>
-            <div class="panel-card">
-              <div class="panel-head"><span class="panel-title">月度总额度（共享池）</span><span class="month-pct" id="acDetailMPct">--%</span></div>
-              <div class="stack-bar"><div class="stack-code" id="acCodeBar"></div><div class="stack-kimi" id="acKimiBar"></div></div>
-              <div class="legend-row"><span><i class="legend-dot code"></i>Code <b id="acCodeText">--</b></span><span><i class="legend-dot kimi"></i>Kimi <b id="acKimiText">--</b></span></div>
+          </div>
+        </div>
+
+        <section class="m-card ac-remote-card">
+          <div class="rc-main-row">
+            <div class="rc-left">
+              <div class="rc-title-row"><span class="rc-title">官方远程控制</span><span class="rc-badge" id="acRemoteBadge">OAuth 登录</span></div>
+              <div class="rc-sub" id="acRemoteSub">自动发现当前账号下的在线设备</div>
             </div>
+            <button class="m-btn-primary ac-open-btn" id="acOpenRemote">打开</button>
           </div>
+          <button type="button" class="ac-device-trigger" id="acDeviceTrigger" style="display:none">
+            <span class="ac-device-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+            <span class="ac-device-trigger-text">
+              <span class="ac-device-trigger-name" id="acDeviceTriggerName"></span>
+              <span class="ac-device-trigger-sub" id="acDeviceTriggerSub"></span>
+            </span>
+            <span class="ac-device-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+        </section>
 
-          <div class="panel-card ac-remote-card">
-            <div class="rc-main-row">
-              <div class="rc-left">
-                <div class="rc-title-row"><span class="panel-title">官方远程控制</span><span class="rc-badge" id="acRemoteBadge">OAuth 登录</span></div>
-                <div class="rc-sub" id="acRemoteSub">自动发现当前账号下的在线设备</div>
-              </div>
-              <button class="small-btn primary-btn" id="acOpenRemote">打开</button>
-            </div>
-            <button type="button" class="ac-device-trigger" id="acDeviceTrigger" style="display:none">
-              <span class="ac-device-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-              <span class="ac-device-trigger-text">
-                <span class="ac-device-trigger-name" id="acDeviceTriggerName"></span>
-                <span class="ac-device-trigger-sub" id="acDeviceTriggerSub"></span>
-              </span>
-              <span class="ac-device-chevron">⌄</span>
-            </button>
-          </div>
+        <div class="ac-account-row" id="acAccountRow" style="display:none">
+          <span id="acAccountName"></span>
+          <button class="ac-logout-btn" id="acLogout">退出登录</button>
+        </div>
 
-          <div class="ac-account-row" id="acAccountRow" style="display:none">
-            <span id="acAccountName"></span>
-            <button class="text-link" id="acLogout">退出登录</button>
-          </div>
-
-          <div class="ac-footer">
-            <span id="acUpdated">尚未更新</span>
-            <button class="text-link" id="acPinWidget">添加到桌面</button>
-          </div>
+        <div class="ac-footer">
+          <button class="m-btn-secondary ac-pin-btn" id="acPinWidget">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 14v5M14 16.5h5"/></svg>
+            添加到桌面小组件
+          </button>
         </div>
       </div>
 
       <div class="ac-sheet-backdrop" id="acLoginSheet" style="display:none">
-        <div class="ac-sheet ac-login-sheet">
-          <div class="ac-sheet-head"><div><div class="ac-sheet-title">官方 OAuth 登录</div><div class="ac-sheet-sub">Kimi Code 设备授权（RFC 8628）</div></div><button class="icon-btn" id="acCancelLogin">✕</button></div>
+        <div class="ac-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">官方 OAuth 登录</div><div class="ac-sheet-sub">Kimi Code 设备授权（RFC 8628）</div></div><button class="ac-sheet-close" id="acCancelLogin" aria-label="取消登录">✕</button></div>
           <div class="ac-login-body">
             <div class="ac-login-status" id="acLoginStatus">正在请求设备码…</div>
             <div class="ac-user-code" id="acUserCode">----</div>
-            <div class="ac-login-tip">点击下方按钮打开 kimi.com 官方授权页，确认页面中的验证码与此处一致后授权。成功后额度与官方网页版会话会自动同步。</div>
-            <button class="small-btn primary-btn ac-login-open" id="acOpenLoginPage" disabled>打开官方授权页</button>
-            <button class="small-btn ac-login-retry" id="acRetryLogin" style="display:none">重新发起登录</button>
+            <p class="ac-login-tip">点击下方按钮打开官方授权页，确认页面中的验证码与此处一致后授权。在浏览器点确认后直接切回本 App 即可，会自动完成登录。</p>
+            <button class="m-btn-primary ac-block-btn ac-login-open" id="acOpenLoginPage" disabled>打开官方授权页</button>
+            <button class="m-btn-secondary ac-retry-btn ac-login-retry" id="acRetryLogin" style="display:none">重新发起登录</button>
           </div>
         </div>
       </div>
 
       <div class="ac-sheet-backdrop" id="acSheet" style="display:none">
         <div class="ac-sheet">
-          <div class="ac-sheet-head"><div><div class="ac-sheet-title">安卓小组件设置</div><div class="ac-sheet-sub">毛玻璃小组件独立后台刷新</div></div><button class="icon-btn" id="acCloseSettings">✕</button></div>
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">小组件设置</div><div class="ac-sheet-sub">桌面小组件刷新与外观偏好</div></div><button class="ac-sheet-close" id="acCloseSettings" aria-label="关闭设置">✕</button></div>
           <div class="ac-form">
-            <label class="setting-field"><span>OAuth 区域</span><select class="select-input" id="acRegion"><option value="mainland-cn">国内 kimi.com</option><option value="global">国际 kimi.ai</option></select></label>
+            <label class="ac-field"><span>OAuth 区域</span><select class="ac-select" id="acRegion"><option value="mainland-cn">国内 kimi.com</option><option value="global">国际 kimi.ai</option></select></label>
             <div class="ac-form-grid">
-              <label class="setting-field"><span>主题</span><select class="select-input" id="acTheme"><option value="system">跟随系统</option><option value="dark">月之暗面</option><option value="light">月之亮面</option></select></label>
-              <label class="setting-field"><span>刷新周期</span><select class="select-input" id="acInterval"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option><option value="180">3 小时</option></select></label>
+              <label class="ac-field"><span>主题</span><select class="ac-select" id="acTheme"><option value="system">跟随系统</option><option value="dark">深色</option><option value="light">浅色</option></select></label>
+              <label class="ac-field"><span>刷新周期</span><select class="ac-select" id="acInterval"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option><option value="180">3 小时</option></select></label>
             </div>
-            <label class="ac-check"><input type="checkbox" id="acShowSessions" /> 小组件底部显示状态与时间</label>
+            <label class="ac-check"><input type="checkbox" id="acShowSessions" /> 小组件底部显示会话状态与时间</label>
             <div class="ac-settings-note">更换 OAuth 区域会清除当前区域的登录凭证。Token 使用 Android Keystore 加密保存在本机。</div>
-            <div class="ac-sheet-actions"><button class="small-btn" id="acCancelSettings">取消</button><button class="small-btn primary-btn" id="acSaveSettings">保存</button></div>
+            <div class="ac-sheet-actions"><button class="m-btn-secondary" id="acCancelSettings">取消</button><button class="m-btn-primary" id="acSaveSettings">保存</button></div>
           </div>
         </div>
       </div>
 
       <div class="ac-sheet-backdrop" id="acDeviceSheet" style="display:none">
         <div class="ac-sheet">
-          <div class="ac-sheet-head"><div><div class="ac-sheet-title">选择远程设备</div><div class="ac-sheet-sub">点选一台在线电脑，App 与小组件的「远程」入口都会打开它</div></div><button class="icon-btn" id="acDeviceClose">✕</button></div>
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">选择远程设备</div><div class="ac-sheet-sub">点选一台在线电脑，App 与小组件的「远程」入口都会打开它</div></div><button class="ac-sheet-close" id="acDeviceClose" aria-label="关闭">✕</button></div>
           <div class="ac-device-list" id="acDeviceList"></div>
         </div>
       </div>
       <div class="ac-sheet-backdrop" id="acPinSheet" style="display:none">
         <div class="ac-sheet">
-          <div class="ac-sheet-head"><div><div class="ac-sheet-title">添加到桌面</div><div class="ac-sheet-sub">把小组件放到手机桌面随时查看额度</div></div><button class="icon-btn" id="acPinClose">✕</button></div>
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">添加到桌面</div><div class="ac-sheet-sub">把小组件放到手机桌面随时查看额度</div></div><button class="ac-sheet-close" id="acPinClose" aria-label="关闭">✕</button></div>
           <div class="ac-pin-body">
-            <div class="ac-login-tip" style="margin-bottom:4px">支持一键添加的桌面会弹出系统确认框，点击「添加」即可，无需去系统设置开启权限。</div>
-            <button class="small-btn primary-btn ac-login-open" id="acPinNow">一键添加小组件</button>
+            <div class="ac-pin-desc">支持一键添加的桌面会弹出系统确认框，点击「添加」即可，无需去系统设置开启权限。</div>
+            <button class="m-btn-primary ac-block-btn ac-login-open" id="acPinNow">一键添加小组件</button>
             <div class="ac-pin-status" id="acPinStatus" style="display:none"></div>
-            <div class="ac-login-tip" style="margin:16px 0 8px"><b>手动添加（通用方法）</b>：如果一键添加无反应或提示不支持，按以下步骤操作：</div>
+            <div class="ac-pin-subhead"><b>手动添加（通用方法）</b>：如果一键添加无反应或提示不支持，按以下步骤操作：</div>
             <ol class="ac-pin-steps">
               <li>返回手机桌面，长按桌面空白处</li>
               <li>选择「小组件」或「小部件」（部分机型叫「添加小部件」）</li>
@@ -225,6 +241,7 @@ export async function mountAndroidCompanion(): Promise<void> {
   let devices: RemoteDevice[] = [];
   let detailsOpen = false;
   let refreshing = false;
+  let openingRemote = false;
   let loginTimer: ReturnType<typeof setTimeout> | null = null;
   let loginWake: (() => void) | null = null;
   let loginGeneration = 0;
@@ -317,7 +334,9 @@ export async function mountAndroidCompanion(): Promise<void> {
     const loggedIn = config?.loggedIn === true;
     if (!loggedIn) state = { hasData: false, limit5h: {}, monthTotal: {} };
     el("acLoginHero").style.display = loggedIn ? "none" : "block";
+    el("acQuotaCard").style.display = loggedIn ? "block" : "none";
     el("acAccountRow").style.display = loggedIn ? "flex" : "none";
+    if (!openingRemote) el("acOpenRemote").textContent = loggedIn ? "打开" : "登录";
     el("acAccountName").textContent = loggedIn ? `OAuth 已登录${config?.accountName ? " · " + config.accountName : ""}` : "";
 
     const five = state.limit5h || {};
@@ -376,7 +395,7 @@ export async function mountAndroidCompanion(): Promise<void> {
     el("acRemoteSub").textContent = devices.length > 0 ? "小组件「远程」会同步打开所选电脑" : loggedIn ? "在电脑上开启远程控制后自动出现" : "一次登录同步网页版会话";
     el("acUpdated").textContent = state.lastSuccess ? `更新于 ${fmtClock(state.lastSuccess)}` : "尚未更新";
     el("acDetails").style.display = detailsOpen ? "flex" : "none";
-    el("acExpandIcon").textContent = detailsOpen ? "⌃" : "⌄";
+    el("acExpand").classList.toggle("open", detailsOpen);
     renderDevices();
   }
 
@@ -513,14 +532,26 @@ export async function mountAndroidCompanion(): Promise<void> {
   }
 
   async function openRemote() {
+    if (openingRemote) return;
     if (!config?.loggedIn) {
       await startOAuth();
       return;
     }
+    openingRemote = true;
+    const btn = el<HTMLButtonElement>("acOpenRemote");
+    const prevText = btn.textContent || "打开";
+    btn.disabled = true;
+    btn.style.opacity = "0.65";
+    btn.textContent = "连接中…";
     try {
       await AndroidService.openAndroidRemote("");
     } catch (err) {
       toast(String(err).replace(/^Error:\s*/, ""));
+    } finally {
+      openingRemote = false;
+      btn.disabled = false;
+      btn.style.opacity = "";
+      btn.textContent = prevText;
     }
   }
 
@@ -616,6 +647,17 @@ export async function mountAndroidCompanion(): Promise<void> {
         void AndroidService.getAndroidState().then((raw) => { state = JSON.parse(raw) as WidgetState; render(); }).catch(() => {});
       }
     }, 8000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      void (async () => {
+        try {
+          config = await AndroidService.getAndroidConfig();
+          state = JSON.parse(await AndroidService.getAndroidState()) as WidgetState;
+          await loadDevices();
+          render();
+        } catch { /* ignore transient refresh errors */ }
+      })();
+    });
     if (!config.loggedIn) await startOAuth();
   } catch (err) {
     el("acError").style.display = "flex";

@@ -45,6 +45,9 @@ object QuotaFetcher {
         nextAccess
     }
 
+    internal fun validAccessToken(context: Context, forceRefresh: Boolean = false): String =
+        bearer(context, forceRefresh)
+
     fun fetch(context: Context): JSONObject {
         val cfg = ConfigStore(context).json()
         val profile = OAuthProfile.of(cfg.optString("region", "mainland-cn"))

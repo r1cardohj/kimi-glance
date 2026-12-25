@@ -9,14 +9,16 @@ import java.net.URLEncoder
 import java.security.SecureRandom
 
 object ApiHttp {
-    data class Result(val status: Int, val body: String)
+    data class Result(val status: Int, val body: String, val headers: Map<String, List<String>> = emptyMap())
 
     fun request(
         urlString: String,
         method: String = "GET",
         form: Map<String, String>? = null,
+        json: String? = null,
         bearer: String = "",
-        headers: Map<String, String> = emptyMap()
+        headers: Map<String, String> = emptyMap(),
+        followRedirects: Boolean = true
     ): Result {
         val url = URL(urlString)
         val local = url.host == "127.0.0.1" || url.host == "localhost"
@@ -25,15 +27,24 @@ object ApiHttp {
             connection.requestMethod = method
             connection.connectTimeout = 8000
             connection.readTimeout = 15000
+            connection.instanceFollowRedirects = followRedirects
             connection.setRequestProperty("Accept", "application/json")
             if (bearer.isNotEmpty()) connection.setRequestProperty("Authorization", "Bearer $bearer")
             for ((key, value) in headers) connection.setRequestProperty(key, value)
-            if (form != null) {
+            if (json != null) {
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.doOutput = true
+                connection.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            } else if (form != null) {
                 connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
                 connection.doOutput = true
                 connection.outputStream.use { it.write(encodeForm(form).toByteArray(Charsets.UTF_8)) }
             }
             val status = connection.responseCode
+            val respHeaders = HashMap<String, List<String>>()
+            for ((key, value) in connection.headerFields) {
+                if (key != null && value != null) respHeaders[key.lowercase()] = value
+            }
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.use { input ->
                 val output = ByteArrayOutputStream()
@@ -48,7 +59,7 @@ object ApiHttp {
                 }
                 output.toString(Charsets.UTF_8.name())
             } ?: ""
-            return Result(status, text)
+            return Result(status, text, respHeaders)
         } finally {
             connection.disconnect()
         }

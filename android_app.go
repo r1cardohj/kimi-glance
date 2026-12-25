@@ -14,7 +14,7 @@ func runAndroidApp() {
 	app.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
 			Title:           "Kimi Glance",
-			BackgroundColor: "#0B1120",
+			BackgroundColor: "light-dark(#F3F5F9, #0E131C)",
 			URL:             "/",
 		})
 	})
@@ -23,7 +23,7 @@ func runAndroidApp() {
 		if !hasVisibleWindows {
 			mygo.NewWindow(mygo.WindowOptions{
 				Title:           "Kimi Glance",
-				BackgroundColor: "#0B1120",
+				BackgroundColor: "light-dark(#F3F5F9, #0E131C)",
 				URL:             "/",
 			})
 		}
