@@ -50,20 +50,20 @@ class QuotaWidgetProvider : AppWidgetProvider() {
                 else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             }
             val views = RemoteViews(context.packageName, R.layout.kg_widget)
-            views.setImageViewBitmap(R.id.kg_bg, WidgetVisuals.glassBackground(dark))
+            views.setImageViewResource(R.id.kg_bg, if (dark) R.drawable.kg_glass_bg_dark else R.drawable.kg_glass_bg_light)
 
-            val primary = if (dark) 0xFFFFFFFF.toInt() else 0xE6000000.toInt()
-            val secondary = if (dark) 0x99FFFFFF.toInt() else 0x99000000.toInt()
-            val muted = if (dark) 0x73FFFFFF else 0x73000000
-            val accent = if (dark) 0xFF4DA6FF.toInt() else 0xFF1677FF.toInt()
+            val primary = if (dark) 0xFFF5F7FA.toInt() else 0xFF1C1C1E.toInt()
+            val secondary = if (dark) 0xB3FFFFFF.toInt() else 0xA61C1C1E.toInt()
+            val muted = if (dark) 0x80FFFFFF.toInt() else 0x731C1C1E
+            val accent = if (dark) 0xFF6BB0FF.toInt() else 0xFF1677FF.toInt()
             views.setTextColor(R.id.kg_five_label, secondary)
             views.setTextColor(R.id.kg_month_label, secondary)
             views.setTextColor(R.id.kg_five_reset, muted)
             views.setTextColor(R.id.kg_month_reset, muted)
-            views.setTextColor(R.id.kg_top_title, secondary)
+            views.setTextColor(R.id.kg_top_title, muted)
             views.setTextColor(R.id.kg_clock, muted)
             views.setTextColor(R.id.kg_remote, accent)
-            views.setTextColor(R.id.kg_plan, if (dark) 0xFF80C4FF.toInt() else accent)
+            views.setTextColor(R.id.kg_plan, if (dark) 0xFF8CC2FF.toInt() else accent)
             views.setInt(R.id.kg_session_panel, "setBackgroundResource",
                 if (dark) R.drawable.kg_glass_panel_dark else R.drawable.kg_glass_panel_light)
 
@@ -94,6 +94,7 @@ class QuotaWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.kg_five_pct, "setTextColor", severityColor(fiveRatio, primary, dark))
             views.setInt(R.id.kg_month_pct, "setTextColor", severityColor(monthRatio, primary, dark))
 
+            val error = root.optString("error", "")
             val sessions = root.optJSONObject("sessions")
             val running = sessions?.optInt("running", 0) ?: 0
             val approval = sessions?.optInt("approval", 0) ?: 0
@@ -101,33 +102,43 @@ class QuotaWidgetProvider : AppWidgetProvider() {
             val topTitle = sessions?.optString("topTitle", "").orEmpty()
             val summaryColor: Int
             val summary: String
+            val dotColor: Int
             when {
                 approval > 0 -> {
                     summary = "等待审批 $approval"
-                    summaryColor = if (dark) 0xFFD29922.toInt() else 0xFF96590A.toInt()
+                    summaryColor = if (dark) 0xFFE8B84B.toInt() else 0xFFA66A00.toInt()
+                    dotColor = summaryColor
                 }
                 question > 0 -> {
                     summary = "等待回答 $question"
-                    summaryColor = if (dark) 0xFFD29922.toInt() else 0xFF96590A.toInt()
+                    summaryColor = if (dark) 0xFFE8B84B.toInt() else 0xFFA66A00.toInt()
+                    dotColor = summaryColor
                 }
                 running > 0 -> {
                     summary = "$running 个会话运行中"
                     summaryColor = accent
+                    dotColor = accent
                 }
                 config.optBoolean("showSessions", true) && sessions != null -> {
                     summary = "暂无运行会话"
                     summaryColor = secondary
+                    dotColor = if (dark) 0xFF6EE7A0.toInt() else 0xFF2EB85C.toInt()
                 }
                 else -> {
                     summary = "云端额度已连接"
                     summaryColor = secondary
+                    dotColor = when {
+                        error.isNotEmpty() -> if (dark) 0xFFE8B84B.toInt() else 0xFFD69E2E.toInt()
+                        store.lastSuccess() > 0 -> if (dark) 0xFF6EE7A0.toInt() else 0xFF2EB85C.toInt()
+                        else -> muted
+                    }
                 }
             }
             views.setInt(R.id.kg_summary, "setTextColor", summaryColor)
             views.setTextViewText(R.id.kg_summary, summary)
+            views.setImageViewBitmap(R.id.kg_dot, WidgetVisuals.statusDot(dotColor))
             views.setTextViewText(R.id.kg_top_title, topTitle.take(36))
 
-            val error = root.optString("error", "")
             val remoteUrl = root.optString("remoteUrl").ifBlank { config.optString("remoteUrl") }
             views.setTextViewText(R.id.kg_clock, when {
                 error.isNotEmpty() -> "刷新失败 · 缓存 ${clock(store.lastSuccess())}"

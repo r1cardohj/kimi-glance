@@ -248,13 +248,134 @@ html[data-color-scheme="light"] .ac-sheet {
   font-size: 11px;
 }
 
-.ac-device-select {
+.ac-device-trigger {
+  display: flex;
+  align-items: center;
   width: 100%;
-  margin-top: 9px;
-  min-height: 36px;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--color-accent-bd);
+  background: var(--color-accent-soft);
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.ac-device-trigger:active { transform: scale(0.99); }
+.ac-device-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: #fff;
+}
+.ac-device-trigger-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 10px;
+}
+.ac-device-trigger-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--color-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-device-trigger-sub {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+.ac-device-chevron {
+  font-size: 14px;
+  color: var(--color-text-faint);
+  margin-left: 8px;
+  padding: 2px 4px;
+}
+.ac-device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 18px max(26px, env(safe-area-inset-bottom));
+}
+.ac-device-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  background: var(--color-surface);
+  text-align: left;
+}
+.ac-device-option.selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.ac-device-option-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--color-surface-raised);
+  color: var(--color-accent);
+  border: 1px solid rgba(127, 127, 127, 0.12);
+}
+.ac-device-option.selected .ac-device-option-icon {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: transparent;
+}
+.ac-device-option-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+}
+.ac-device-option-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-device-option-sub {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  margin-top: 3px;
+}
+.ac-device-check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  margin-left: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(127, 127, 127, 0.4);
+}
+.ac-device-option.selected .ac-device-check {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.ac-device-empty {
+  padding: 16px 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
 .ac-login-body {

@@ -143,7 +143,14 @@ export async function mountAndroidCompanion(): Promise<void> {
               </div>
               <button class="small-btn primary-btn" id="acOpenRemote">打开</button>
             </div>
-            <select class="select-input ac-device-select" id="acDeviceSelect" style="display:none"></select>
+            <button type="button" class="ac-device-trigger" id="acDeviceTrigger" style="display:none">
+              <span class="ac-device-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <span class="ac-device-trigger-text">
+                <span class="ac-device-trigger-name" id="acDeviceTriggerName"></span>
+                <span class="ac-device-trigger-sub" id="acDeviceTriggerSub"></span>
+              </span>
+              <span class="ac-device-chevron">⌄</span>
+            </button>
           </div>
 
           <div class="ac-account-row" id="acAccountRow" style="display:none">
@@ -187,6 +194,12 @@ export async function mountAndroidCompanion(): Promise<void> {
         </div>
       </div>
 
+      <div class="ac-sheet-backdrop" id="acDeviceSheet" style="display:none">
+        <div class="ac-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">选择远程设备</div><div class="ac-sheet-sub">点选一台在线电脑，App 与小组件的「远程」入口都会打开它</div></div><button class="icon-btn" id="acDeviceClose">✕</button></div>
+          <div class="ac-device-list" id="acDeviceList"></div>
+        </div>
+      </div>
       <div class="ac-sheet-backdrop" id="acPinSheet" style="display:none">
         <div class="ac-sheet">
           <div class="ac-sheet-head"><div><div class="ac-sheet-title">添加到桌面</div><div class="ac-sheet-sub">把小组件放到手机桌面随时查看额度</div></div><button class="icon-btn" id="acPinClose">✕</button></div>
@@ -243,17 +256,61 @@ export async function mountAndroidCompanion(): Promise<void> {
     }
   }
 
+  function platformLabel(p?: string): string {
+    const v = (p || "").toLowerCase();
+    if (v.startsWith("darwin") || v.includes("mac") || v.includes("osx")) return "macOS";
+    if (v.startsWith("win")) return "Windows";
+    if (v.includes("linux")) return "Linux";
+    if (v.includes("android")) return "Android";
+    return p && p.trim() ? p : "电脑";
+  }
+
   function renderDevices() {
-    const sel = select("acDeviceSelect");
-    sel.innerHTML = "";
-    for (const d of devices) {
-      const option = document.createElement("option");
-      option.value = d.deviceId;
-      option.textContent = `${d.alias || d.deviceId.slice(0, 8)} · 在线`;
-      sel.appendChild(option);
+    const trigger = el("acDeviceTrigger");
+    trigger.style.display = config?.loggedIn && devices.length > 0 ? "flex" : "none";
+    const selectedId = config?.remoteDeviceId || "";
+    const current = devices.find((d) => d.deviceId === selectedId) || devices[0];
+    if (current) {
+      el("acDeviceTriggerName").textContent = current.alias || current.deviceId.slice(0, 8);
+      el("acDeviceTriggerSub").textContent = `${platformLabel(current.platform)} · 在线` + (devices.length > 1 ? ` · 共 ${devices.length} 台可切换` : "");
     }
-    sel.value = config?.remoteDeviceId || "";
-    sel.style.display = devices.length > 1 ? "block" : "none";
+    const list = el("acDeviceList");
+    list.innerHTML = "";
+    const activeId = config?.remoteDeviceId || current?.deviceId || "";
+    if (devices.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "ac-device-empty";
+      empty.textContent = "暂未发现在线电脑，请确认电脑端已开启远程控制。";
+      list.appendChild(empty);
+    }
+    for (const d of devices) {
+      const isSel = d.deviceId === activeId;
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "ac-device-option" + (isSel ? " selected" : "");
+      row.innerHTML = `<span class="ac-device-option-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span class="ac-device-option-text"><span class="ac-device-option-name"></span><span class="ac-device-option-sub"></span></span><span class="ac-device-check">${isSel ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' : ""}</span>`;
+      row.querySelector(".ac-device-option-name")!.textContent = d.alias || d.deviceId.slice(0, 8);
+      row.querySelector(".ac-device-option-sub")!.textContent = `${platformLabel(d.platform)} · 在线`;
+      row.onclick = () => void chooseDevice(d.deviceId);
+      list.appendChild(row);
+    }
+  }
+
+  async function chooseDevice(deviceId: string) {
+    if (!deviceId) return;
+    if (deviceId === config?.remoteDeviceId) {
+      el("acDeviceSheet").style.display = "none";
+      return;
+    }
+    try {
+      await AndroidService.selectAndroidDevice(deviceId);
+      config = await AndroidService.getAndroidConfig();
+      el("acDeviceSheet").style.display = "none";
+      render();
+      toast("远程设备已切换");
+    } catch (err) {
+      toast(String(err));
+    }
   }
 
   function render() {
@@ -315,8 +372,8 @@ export async function mountAndroidCompanion(): Promise<void> {
     el("acCodeText").textContent = pct(code, 1);
     el("acKimiText").textContent = pct(kimi, 1);
 
-    el("acRemoteBadge").textContent = config?.remoteDeviceAlias || (loggedIn ? "未发现设备" : "OAuth 登录");
-    el("acRemoteSub").textContent = config?.remoteDeviceAlias ? `已选择设备 · 在线` : loggedIn ? "在电脑上开启远程控制后自动出现" : "一次登录同步网页版会话";
+    el("acRemoteBadge").textContent = devices.length > 0 ? `${devices.length} 台在线` : loggedIn ? "未发现设备" : "OAuth 登录";
+    el("acRemoteSub").textContent = devices.length > 0 ? "小组件「远程」会同步打开所选电脑" : loggedIn ? "在电脑上开启远程控制后自动出现" : "一次登录同步网页版会话";
     el("acUpdated").textContent = state.lastSuccess ? `更新于 ${fmtClock(state.lastSuccess)}` : "尚未更新";
     el("acDetails").style.display = detailsOpen ? "flex" : "none";
     el("acExpandIcon").textContent = detailsOpen ? "⌃" : "⌄";
@@ -478,14 +535,11 @@ export async function mountAndroidCompanion(): Promise<void> {
   select("acTheme").onchange = () => applyTheme(select("acTheme").value);
   el("acOpenRemote").onclick = () => void openRemote();
   el("acSessStrip").onclick = () => void openRemote();
-  select("acDeviceSelect").onchange = async () => {
-    try {
-      await AndroidService.selectAndroidDevice(select("acDeviceSelect").value);
-      config = await AndroidService.getAndroidConfig();
-      render();
-      toast("小组件远程入口已切换设备");
-    } catch (err) { toast(String(err)); }
+  el("acDeviceTrigger").onclick = () => {
+    renderDevices();
+    el("acDeviceSheet").style.display = "flex";
   };
+  el("acDeviceClose").onclick = () => { el("acDeviceSheet").style.display = "none"; };
   el("acOpenLoginPage").onclick = async () => {
     if (!loginUrl) return;
     try { await AndroidService.openAndroidLoginPage(loginUrl); } catch (err) { toast(String(err)); }

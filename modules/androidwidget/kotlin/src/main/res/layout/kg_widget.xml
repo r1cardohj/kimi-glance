@@ -9,16 +9,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
-        android:src="@drawable/kg_glass_preview" />
+        android:src="@drawable/kg_glass_bg_light" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="10dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
+        android:paddingLeft="16dp"
+        android:paddingTop="11dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="11dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -35,12 +35,12 @@
                 android:id="@+id/kg_plan"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="7dp"
+                android:layout_marginLeft="6dp"
                 android:background="@drawable/kg_plan_pill"
                 android:maxLines="1"
                 android:text="Kimi Code"
-                android:textColor="#1A7FDF"
-                android:textSize="10sp" />
+                android:textColor="#1677FF"
+                android:textSize="10.5sp" />
 
             <TextView
                 android:layout_width="0dp"
@@ -53,14 +53,13 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/kg_remote_pill"
                 android:text="远程"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="10.5sp" />
 
             <ImageView
                 android:id="@+id/kg_refresh"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginLeft="5dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginLeft="4dp"
                 android:padding="5dp"
                 android:src="@drawable/kg_ic_refresh" />
         </LinearLayout>
@@ -78,34 +77,28 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/kg_five_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:text="5小时"
+                    android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/kg_five_label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="5小时"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/kg_five_pct"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="--"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/kg_five_pct"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:text="--"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/kg_five_bar"
                     android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="4dp"
+                    android:layout_height="7dp"
+                    android:layout_marginTop="7dp"
                     android:scaleType="fitXY"
                     android:src="@drawable/kg_bar_preview" />
 
@@ -113,14 +106,15 @@
                     android:id="@+id/kg_five_reset"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="5dp"
+                    android:ellipsize="end"
                     android:maxLines="1"
                     android:text="滚动窗口"
-                    android:textSize="9sp" />
+                    android:textSize="9.5sp" />
             </LinearLayout>
 
             <TextView
-                android:layout_width="14dp"
+                android:layout_width="16dp"
                 android:layout_height="1dp" />
 
             <LinearLayout
@@ -129,34 +123,28 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/kg_month_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:text="月额度"
+                    android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/kg_month_label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="月额度"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/kg_month_pct"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="--"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/kg_month_pct"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:text="--"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/kg_month_bar"
                     android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="4dp"
+                    android:layout_height="7dp"
+                    android:layout_marginTop="7dp"
                     android:scaleType="fitXY"
                     android:src="@drawable/kg_bar_preview" />
 
@@ -164,32 +152,38 @@
                     android:id="@+id/kg_month_reset"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="5dp"
+                    android:ellipsize="end"
                     android:maxLines="1"
                     android:text="共享额度"
-                    android:textSize="9sp" />
+                    android:textSize="9.5sp" />
             </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/kg_session_panel"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
-            android:layout_marginTop="5dp"
-            android:background="@drawable/kg_glass_panel_dark"
+            android:layout_height="25dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/kg_glass_panel_light"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp">
+            android:paddingLeft="9dp"
+            android:paddingRight="9dp">
+
+            <ImageView
+                android:id="@+id/kg_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp" />
 
             <TextView
                 android:id="@+id/kg_summary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
                 android:maxLines="1"
-                android:text="读取会话"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:text="云端额度"
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/kg_top_title"
@@ -199,7 +193,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textSize="10sp" />
+                android:textSize="9.5sp" />
 
             <TextView
                 android:id="@+id/kg_clock"
@@ -207,7 +201,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="6dp"
                 android:maxLines="1"
-                android:textSize="9sp" />
+                android:textSize="9.5sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
