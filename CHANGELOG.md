@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+- 新增 Android 安卓小组件与伴随应用：半透明磨砂卡片布局，展示 5 小时与月度额度、重置倒计时与连接状态，支持深浅色跟随系统。
+- 官方 OAuth 设备授权（RFC 8628）登录，桌面与安卓共用纯 Go 协议核心 `internal/kimiapi`；凭证使用 Android Keystore 加密保存并自动续期，无需填写 API Key。
+- 自动发现当前账号的在线远程电脑，支持自定义设备卡片与底部弹窗切换，小组件与 App 同步所选设备；「远程」入口在内置 WebView 中直接打开已登录的官方 Remote Control 页面。
+- 「添加到桌面」内置引导弹窗，支持一键添加（系统确认）与手动添加兜底说明；修复登录取消/重试后轮询卡死、`deviceId` 未持久化的问题。
+- 发布 CI 新增 Android `arm64-v8a` 正式签名 APK 构建与自动公开 Release，所有平台构建完成后自动发布最新正式版。
+
 ## 1.1.2
 
 - 首次提供 macOS Apple Silicon（arm64）正式构建与下载，接入 GitHub Actions macOS 发布任务，生成 DMG、签名更新清单和 `install.sh` 安装脚本。

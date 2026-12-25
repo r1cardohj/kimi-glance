@@ -9,3 +9,5 @@ mygo_windows_*.syso
 .env.*
 .DS_Store
 Thumbs.db
+*.keystore
+*.jks
