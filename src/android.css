@@ -306,3 +306,29 @@ html[data-color-scheme="light"] .ac-sheet {
   opacity: 0.58;
   margin-bottom: 16px;
 }
+
+.ac-pin-body { padding: 4px 22px max(28px, env(safe-area-inset-bottom)); }
+.ac-pin-body .ac-login-open { margin-top: 6px; }
+.ac-pin-body .ac-login-open:disabled { opacity: 0.55; }
+.ac-pin-status {
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  background: rgba(127, 127, 127, 0.12);
+}
+html[data-color-scheme="dark"] .ac-pin-status.ok { color: #7ee2a0; background: rgba(46, 160, 67, 0.16); }
+.ac-pin-status.ok { color: #1a7f37; background: rgba(26, 127, 55, 0.1); }
+html[data-color-scheme="dark"] .ac-pin-status.err { color: #ff8a80; background: rgba(248, 81, 73, 0.14); }
+.ac-pin-status.err { color: #c0392b; background: rgba(220, 70, 50, 0.1); }
+.ac-pin-steps {
+  font-size: 12px;
+  line-height: 1.7;
+  opacity: 0.78;
+  text-align: left;
+  margin: 0;
+  padding-left: 20px;
+}
+.ac-pin-steps li { margin-bottom: 4px; }

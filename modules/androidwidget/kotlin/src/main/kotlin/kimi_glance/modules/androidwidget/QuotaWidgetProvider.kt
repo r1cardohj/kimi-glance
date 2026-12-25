@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -136,7 +135,9 @@ class QuotaWidgetProvider : AppWidgetProvider() {
                 else -> "等待刷新"
             })
             val remoteIntent = if (remoteUrl.isNotBlank()) {
-                Intent(Intent.ACTION_VIEW, Uri.parse(remoteUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent(context, RemoteWebActivity::class.java)
+                    .putExtra("url", remoteUrl)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             } else launch
             views.setOnClickPendingIntent(R.id.kg_remote, activityPending(context, 3, remoteIntent))
             return views

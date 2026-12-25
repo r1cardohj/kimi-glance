@@ -186,6 +186,24 @@ export async function mountAndroidCompanion(): Promise<void> {
           </div>
         </div>
       </div>
+
+      <div class="ac-sheet-backdrop" id="acPinSheet" style="display:none">
+        <div class="ac-sheet">
+          <div class="ac-sheet-head"><div><div class="ac-sheet-title">添加到桌面</div><div class="ac-sheet-sub">把小组件放到手机桌面随时查看额度</div></div><button class="icon-btn" id="acPinClose">✕</button></div>
+          <div class="ac-pin-body">
+            <div class="ac-login-tip" style="margin-bottom:4px">支持一键添加的桌面会弹出系统确认框，点击「添加」即可，无需去系统设置开启权限。</div>
+            <button class="small-btn primary-btn ac-login-open" id="acPinNow">一键添加小组件</button>
+            <div class="ac-pin-status" id="acPinStatus" style="display:none"></div>
+            <div class="ac-login-tip" style="margin:16px 0 8px"><b>手动添加（通用方法）</b>：如果一键添加无反应或提示不支持，按以下步骤操作：</div>
+            <ol class="ac-pin-steps">
+              <li>返回手机桌面，长按桌面空白处</li>
+              <li>选择「小组件」或「小部件」（部分机型叫「添加小部件」）</li>
+              <li>在列表中找到 <b>Kimi Glance</b>（刚安装若没看到，可先打开一次本 App）</li>
+              <li>拖到桌面合适的位置松手即可</li>
+            </ol>
+          </div>
+        </div>
+      </div>
       <div class="toast" id="acToast"></div>
     </div>`;
 
@@ -195,7 +213,8 @@ export async function mountAndroidCompanion(): Promise<void> {
   let detailsOpen = false;
   let refreshing = false;
   let loginTimer: ReturnType<typeof setTimeout> | null = null;
-  let loginPolling = false;
+  let loginWake: (() => void) | null = null;
+  let loginGeneration = 0;
   let loginUrl = "";
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -341,35 +360,52 @@ export async function mountAndroidCompanion(): Promise<void> {
   }
 
   function stopLoginPoll() {
+    loginGeneration++;
     if (loginTimer) clearTimeout(loginTimer);
     loginTimer = null;
+    const wake = loginWake;
+    loginWake = null;
+    wake?.();
   }
 
   async function pollLoginUntilDone() {
-    if (loginPolling) return;
-    loginPolling = true;
+    const generation = ++loginGeneration;
     try {
-      while (true) {
+      while (generation === loginGeneration) {
         const ls = JSON.parse(await AndroidService.getAndroidLoginState()) as LoginState;
+        if (generation !== loginGeneration) return;
         renderLoginState(ls);
         if (ls.status === "authenticated") {
           config = await AndroidService.getAndroidConfig();
+          if (generation !== loginGeneration) return;
           await loadDevices();
+          if (generation !== loginGeneration) return;
           render();
           stopLoginPoll();
           setTimeout(() => { el("acLoginSheet").style.display = "none"; }, 900);
-          toast("OAuth 登录成功，正在同步额度与小组件");
+          toast("额度同步中，可点底部「添加到桌面」放到桌面查看");
           await refresh();
           return;
         }
         if (!["pending", "starting"].includes(ls.status)) return;
-        await new Promise((resolve) => { loginTimer = setTimeout(resolve, 1000); });
+        await new Promise<void>((resolve) => {
+          loginWake = resolve;
+          loginTimer = setTimeout(() => {
+            loginTimer = null;
+            if (loginWake === resolve) loginWake = null;
+            resolve();
+          }, 1000);
+        });
       }
     } catch (err) {
+      if (generation !== loginGeneration) return;
       el("acLoginStatus").textContent = String(err);
       el("acRetryLogin").style.display = "";
     } finally {
-      loginPolling = false;
+      if (generation === loginGeneration) {
+        loginTimer = null;
+        loginWake = null;
+      }
     }
   }
 
@@ -470,9 +506,26 @@ export async function mountAndroidCompanion(): Promise<void> {
       toast("已退出 OAuth 登录并清除本地 Token");
     } catch (err) { toast(String(err)); }
   };
-  el("acPinWidget").onclick = async () => {
-    try { await AndroidService.pinAndroidWidget(); toast("请在桌面确认添加小组件"); }
-    catch (err) { toast(String(err).replace(/^Error:\s*/, "")); }
+  el("acPinWidget").onclick = () => {
+    el("acPinStatus").style.display = "none";
+    el("acPinSheet").style.display = "flex";
+  };
+  el("acPinClose").onclick = () => { el("acPinSheet").style.display = "none"; };
+  el("acPinNow").onclick = async () => {
+    const btn = el<HTMLButtonElement>("acPinNow");
+    const status = el("acPinStatus");
+    btn.disabled = true;
+    try {
+      await AndroidService.pinAndroidWidget();
+      status.className = "ac-pin-status ok";
+      status.textContent = "已发起添加请求：请查看弹出的系统确认框并点击「添加」（部分桌面会直接放到桌面，无需确认）。若桌面没反应，请按下方手动步骤添加。";
+    } catch (err) {
+      status.className = "ac-pin-status err";
+      status.textContent = `一键添加未完成：${String(err).replace(/^Error:\s*/, "")}。请按下方手动步骤添加到桌面。`;
+    } finally {
+      status.style.display = "block";
+      btn.disabled = false;
+    }
   };
   el("acSaveSettings").onclick = async () => {
     if (!config) return;

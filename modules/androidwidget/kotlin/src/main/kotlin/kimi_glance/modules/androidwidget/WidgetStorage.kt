@@ -89,6 +89,7 @@ class ConfigStore(private val context: Context) {
         .put("refreshToken", "")
         .put("accessExpiresAt", 0L)
         .put("expiresIn", 900L)
+        .put("deviceId", "")
         .put("remoteDevices", JSONArray())
 
     private fun normalize(value: JSONObject): JSONObject {

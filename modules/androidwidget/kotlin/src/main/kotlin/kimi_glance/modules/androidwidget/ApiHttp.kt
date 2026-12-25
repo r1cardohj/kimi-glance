@@ -62,12 +62,17 @@ object ApiHttp {
 
 object DeviceHeaders {
     fun of(context: Context): Map<String, String> {
-        val prefs = context.getSharedPreferences("kg_device_identity", Context.MODE_PRIVATE)
-        var id = prefs.getString("id", null)
-        if (id == null) {
+        val store = ConfigStore(context)
+        val cfg = store.json()
+        val legacyId = context.getSharedPreferences("kg_device_identity", Context.MODE_PRIVATE)
+            .getString("id", null)
+        val id = listOf(cfg.optString("deviceId"), legacyId).firstOrNull { !it.isNullOrBlank() } ?: run {
             val bytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
-            id = bytes.joinToString("") { "%02x".format(it) }
-            prefs.edit().putString("id", id).apply()
+            bytes.joinToString("") { "%02x".format(it) }
+        }
+        if (cfg.optString("deviceId") != id) {
+            cfg.put("deviceId", id)
+            store.save(cfg.toString())
         }
         return mapOf("X-Msh-Platform" to "kimi_code_cli", "X-Msh-Version" to "kimi-code/0.40.1", "X-Msh-Device-Id" to id)
     }
